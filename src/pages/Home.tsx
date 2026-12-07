@@ -23,7 +23,11 @@ const TABS: { id: Tab; label: string; titulo: string }[] = [
   { id: 'regalo', label: 'Te lo regalo', titulo: 'Te lo regalo' },
 ]
 
-const norm = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+const norm = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
 
 export default function Home() {
   const state = useData(
@@ -62,9 +66,7 @@ export default function Home() {
       ? []
       : negocios.filter((n) => (tab === 'todo' || n.tipo === tab) && (!cat || n.categoriaId === cat) && matchNegocio(n))
   const listaAvisos =
-    tab === 'venta' || tab === 'servicio' || cat
-      ? []
-      : avisos.filter((a) => (tab === 'todo' || a.tipo === tab) && matchAviso(a))
+    tab === 'venta' || tab === 'servicio' || cat ? [] : avisos.filter((a) => (tab === 'todo' || a.tipo === tab) && matchAviso(a))
 
   const titulo = cat ? categorias.find((c) => c.id === cat)?.nombre : TABS.find((t) => t.id === tab)?.titulo
 
@@ -78,6 +80,18 @@ export default function Home() {
             <div className={ui.meta}>{condominio?.nombre ?? ' '}</div>
           </div>
         </div>
+        <nav className={s.topNav} aria-label="Principal">
+          <a href="#vitrinas">Vitrinas</a>
+          <a href="#vitrinas" onClick={() => setTab('servicio')}>
+            Servicios
+          </a>
+          <a href="#vitrinas" onClick={() => setTab('regalo')}>
+            Te lo regalo
+          </a>
+          <Link to="/panel" className={s.topNavCta}>
+            Publica tu negocio
+          </Link>
+        </nav>
         <Link to="/panel" className={s.avatar} aria-label="Mi negocio">
           <Icon name="user" size={20} />
         </Link>
@@ -86,23 +100,24 @@ export default function Home() {
       <div className={ui.heroWrap}>
         <div className={`${ui.hero} ${s.hero}`}>
           <span className={ui.eyebrow}>Solo vecinos verificados</span>
-          <h1 className={ui.display} style={{ color: 'var(--ink)', maxWidth: 260 }}>
+          <h1 className={`${ui.display} ${s.heroTitle}`}>
             Todo lo que se vende en <em style={{ color: 'var(--primary)' }}>tu edificio.</em>
           </h1>
           <Sparkle className={ui.heroSparkle} color="var(--accent)" />
           <div className={s.bubbles} aria-hidden="true">
-            <span className={s.bubble}><Ilus kind="papas" color="#C8362B" /></span>
-            <span className={s.bubble}><Ilus kind="vela" color="#2F4A3A" /></span>
-            <span className={s.bubble}><Ilus kind="notebook" color="#3346A8" /></span>
+            <span className={s.bubble}>
+              <Ilus kind="papas" color="#C8362B" />
+            </span>
+            <span className={s.bubble}>
+              <Ilus kind="vela" color="#2F4A3A" />
+            </span>
+            <span className={s.bubble}>
+              <Ilus kind="notebook" color="#3346A8" />
+            </span>
           </div>
           <label className={s.search}>
             <span className="sr-only">Buscar en el edificio</span>
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Papas fritas, termos, velas…"
-            />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Papas fritas, termos, velas…" />
             <span className={s.searchIcon} aria-hidden="true">
               <Icon name="search" size={18} strokeWidth={2.2} />
             </span>
@@ -211,39 +226,48 @@ export default function Home() {
 
         {state.status === 'loading' && <p className={ui.meta}>Cargando…</p>}
 
-        {listaNegocios.map((n) => (
-          <Link key={n.id} to={`/${n.slug}`} className={s.item} data-theme={n.paleta}>
-            <span className={`${ui.tile} ${s.itemTile}`}>
-              <Ilus kind={n.ilus} />
-            </span>
-            <span className={s.itemBody}>
-              <span className={s.itemName}>{n.nombre}</span>
-              <span className={ui.meta}>
-                {vecinoById.get(n.vecinoId)?.depto.replace(/^(\d)/, 'Depto $1')} · {n.bajada}
-              </span>
-            </span>
-            <span className={ui.chipOutline}>{n.tipo === 'venta' ? 'Ventas' : 'Servicio'}</span>
-          </Link>
-        ))}
-
-        {listaAvisos.map((a) => {
-          const v = vecinoById.get(a.vecinoId)
-          const msg = `Hola ${v?.nombre ?? ''}, vi tu aviso "${a.titulo}" en Barrio Vertical. ¿Sigue disponible?`
-          return (
-            <a key={a.id} href={waLink('56900000000', msg)} target="_blank" rel="noreferrer" className={s.item} data-theme={a.tipo === 'regalo' ? 'cielo' : 'oliva'}>
+        <div className={s.list}>
+          {listaNegocios.map((n) => (
+            <Link key={n.id} to={`/${n.slug}`} className={s.item} data-theme={n.paleta}>
               <span className={`${ui.tile} ${s.itemTile}`}>
-                <Ilus kind={a.ilus} />
+                <Ilus kind={n.ilus} />
               </span>
               <span className={s.itemBody}>
-                <span className={s.itemName}>{a.titulo}</span>
+                <span className={s.itemName}>{n.nombre}</span>
                 <span className={ui.meta}>
-                  {v ? `Depto ${v.depto}` : ''} · {a.precio != null ? clp(a.precio) : 'Gratis'} · {a.descripcion}
+                  {vecinoById.get(n.vecinoId)?.depto.replace(/^(\d)/, 'Depto $1')} · {n.bajada}
                 </span>
               </span>
-              <span className={ui.chipOutline}>{a.tipo === 'regalo' ? 'Regalo' : 'Feria'}</span>
-            </a>
-          )
-        })}
+              <span className={ui.chipOutline}>{n.tipo === 'venta' ? 'Ventas' : 'Servicio'}</span>
+            </Link>
+          ))}
+
+          {listaAvisos.map((a) => {
+            const v = vecinoById.get(a.vecinoId)
+            const msg = `Hola ${v?.nombre ?? ''}, vi tu aviso "${a.titulo}" en Barrio Vertical. ¿Sigue disponible?`
+            return (
+              <a
+                key={a.id}
+                href={waLink('56900000000', msg)}
+                target="_blank"
+                rel="noreferrer"
+                className={s.item}
+                data-theme={a.tipo === 'regalo' ? 'cielo' : 'oliva'}
+              >
+                <span className={`${ui.tile} ${s.itemTile}`}>
+                  <Ilus kind={a.ilus} />
+                </span>
+                <span className={s.itemBody}>
+                  <span className={s.itemName}>{a.titulo}</span>
+                  <span className={ui.meta}>
+                    {v ? `Depto ${v.depto}` : ''} · {a.precio != null ? clp(a.precio) : 'Gratis'} · {a.descripcion}
+                  </span>
+                </span>
+                <span className={ui.chipOutline}>{a.tipo === 'regalo' ? 'Regalo' : 'Feria'}</span>
+              </a>
+            )
+          })}
+        </div>
 
         {state.status === 'ok' && listaNegocios.length + listaAvisos.length === 0 && (
           <p className={ui.meta}>No encontramos nada con ese filtro. Prueba con otra palabra.</p>

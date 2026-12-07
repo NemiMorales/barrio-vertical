@@ -87,3 +87,13 @@
   justify-content: center;
   color: var(--ink);
 }
+
+.link > span {
+  align-self: center;
+}
+
+@media (min-width: 1024px) {
+  .wrap {
+    padding-inline: 0;
+  }
+}

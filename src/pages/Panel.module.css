@@ -261,3 +261,31 @@
   font-size: 14px;
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
 }
+
+.cols,
+.col {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    align-items: start;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .block {
+    padding: 24px 0 0;
+  }
+}
+
+.pub > span:last-child {
+  align-self: center;
+}
