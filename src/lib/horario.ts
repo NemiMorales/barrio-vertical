@@ -61,11 +61,12 @@ export type EstadoVisible = {
 
 /** Lo que ve el vecino, combinando el estado que puso el vendedor con el horario. */
 export function estadoVisible(o: Oferta, now: Date): EstadoVisible {
-  if (o.estado === 'agotado') return { key: 'agotado', label: 'Agotado', puedePedir: false }
+  if (o.estado === 'agotado') return { key: 'agotado', label: 'No hay por ahora', puedePedir: false }
   if (o.modo === 'horario' && o.horario && !enVentana(o.horario, now)) {
     const prox = proximaApertura(o.horario, now)
     return { key: 'fuera', label: prox ? `Vuelve ${cuando(prox, now).toLowerCase()}` : 'Fuera de horario', puedePedir: false }
   }
-  if (o.estado === 'agotado_hoy') return { key: 'agotado_hoy', label: 'Agotado por hoy', puedePedir: false }
-  return { key: 'disponible', label: 'Disponible', puedePedir: true }
+  if (o.estado === 'agotado_hoy') return { key: 'agotado_hoy', label: 'Se acabó por hoy', puedePedir: false }
+  const hasta = o.modo === 'horario' && o.horario ? ` · hasta ${o.horario.hasta}` : ''
+  return { key: 'disponible', label: `Hay${hasta}`, puedePedir: true }
 }

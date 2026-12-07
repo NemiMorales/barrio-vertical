@@ -1,0 +1,187 @@
+.fachada {
+  position: relative;
+  background: var(--paper);
+  border-radius: 24px;
+  padding-top: 14px;
+  overflow: hidden;
+}
+
+.toldo {
+  height: 84px;
+  margin: 0 -2px;
+}
+
+.letrero {
+  position: relative;
+  margin: 14px 22px 0;
+  background: var(--surface);
+  border: 2px solid var(--toldo);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgb(45 49 40 / 0.1);
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  background: var(--accion);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.nombres {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nombre {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.depto {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.meson {
+  margin-top: 16px;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+}
+
+.canto {
+  display: block;
+  height: 12px;
+  background: var(--wood);
+  border-radius: 20px 20px 0 0;
+}
+
+.mesonBody {
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eslogan {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--primary-dark);
+}
+
+.bajada {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #3f443a;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+}
+
+.linkText {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: none;
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .fachada {
+    padding-top: 20px;
+  }
+
+  .toldo {
+    height: 120px;
+    margin: 0 -4px;
+  }
+
+  .letrero {
+    margin: 18px auto 0;
+    max-width: 560px;
+    padding: 16px 20px;
+  }
+
+  .logo {
+    width: 60px;
+    height: 60px;
+    font-size: 22px;
+  }
+
+  .nombre {
+    font-size: 34px;
+  }
+
+  .meson {
+    margin: 22px 24px 0;
+  }
+
+  .mesonBody {
+    padding: 22px 26px 26px;
+  }
+
+  .eslogan {
+    font-size: 26px;
+  }
+}

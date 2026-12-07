@@ -1,61 +1,105 @@
 /* Tokens de Barrio Vertical. Cada tienda elige una de las 3 paletas con data-theme. */
 :root {
-  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
   --radius-lg: 28px;
-  --radius-md: 22px;
-  --radius-sm: 16px;
+  --radius-md: 20px;
+  --radius-sm: 14px;
   --gold: #f2c45a;
 }
 
+/* Marca Barrio Vertical: almacén de barrio (crema, oliva, terracota) */
 :root,
 [data-theme='plataforma'] {
-  --bg: #f4f1ea;
-  --soft: #e3e6d8;
-  --surface: #fbfaf5;
-  --primary: #2f4a3a;
-  --on-primary: #ffffff;
-  --ink: #1e2620;
-  --muted: #5a6358;
-  --line: #d6d3c7;
-  --cream: #f2e4c6;
-  --accent: #b8935a;
+  --bg: #f7f2e8;
+  --paper: #efe6d6;
+  --soft: #e4e3d0;
+  --surface: #fffdf9;
+  --toldo: #5c6b45;
+  --primary: #5c6b45;
+  --primary-dark: #3e4a2e;
+  --accion: #b4553b;
+  --ink: #2d3128;
+  --muted: #4d5345;
+  --line: #e2d6c2;
+  --wood: #c49f72;
+  --ok: #4e7a3a;
+  --ok-text: #3e5a2e;
+  --warn: #b4553b;
+  --warn-text: #8a3d22;
 }
 
-[data-theme='frambuesa'] {
-  --bg: #fff6f3;
-  --soft: #fbe1de;
-  --surface: #ffffff;
-  --primary: #c8362b;
-  --ink: #2b1613;
-  --muted: #6e4e49;
-  --line: #ebcfca;
-  --cream: #fcefd8;
-  --accent: #c8362b;
+/* Estilos de tienda: el toldo usa el color original, los botones una versión profunda (AA) */
+[data-theme='horno'] {
+  --bg: #FDF8F5;
+  --soft: #F6DED3;
+  --toldo: #C85A32;
+  --primary: #A8471F;
+  --primary-dark: #A8471F;
+  --accion: #A8471F;
 }
 
-[data-theme='oliva'] {
-  --bg: #f4f1ea;
-  --soft: #e3e6d8;
-  --surface: #fbfaf5;
-  --primary: #2f4a3a;
-  --ink: #1e2620;
-  --muted: #5a6358;
-  --line: #d6d3c7;
-  --cream: #f2e4c6;
-  --accent: #b8935a;
+[data-theme='tierra'] {
+  --bg: #F9F7F4;
+  --soft: #EAE3DC;
+  --toldo: #8C7A6B;
+  --primary: #6E5E50;
+  --primary-dark: #6E5E50;
+  --accion: #6E5E50;
 }
 
-[data-theme='cielo'] {
-  --bg: #f5f7fc;
-  --soft: #e1e7f7;
-  --surface: #ffffff;
-  --primary: #3346a8;
-  --ink: #181c33;
-  --muted: #565c7a;
-  --line: #d3d9ec;
-  --cream: #fdebc4;
-  --accent: #3346a8;
+[data-theme='botanica'] {
+  --bg: #F4F7F4;
+  --soft: #DFE9DF;
+  --toldo: #5B7A5E;
+  --primary: #4A6A4D;
+  --primary-dark: #4A6A4D;
+  --accion: #4A6A4D;
+}
+
+[data-theme='glow'] {
+  --bg: #FDF6F7;
+  --soft: #F6DDE2;
+  --toldo: #C46D7E;
+  --primary: #9E4E5E;
+  --primary-dark: #9E4E5E;
+  --accion: #9E4E5E;
+}
+
+[data-theme='pro'] {
+  --bg: #F3F7F9;
+  --soft: #DBE7EC;
+  --toldo: #2B5B6C;
+  --primary: #2B5B6C;
+  --primary-dark: #2B5B6C;
+  --accion: #2B5B6C;
+}
+
+[data-theme='noche'] {
+  --bg: #F5F5F5;
+  --soft: #E6E4DF;
+  --toldo: #222222;
+  --primary: #222222;
+  --primary-dark: #222222;
+  --accion: #222222;
+}
+
+[data-theme='lavanda'] {
+  --bg: #F7F5FA;
+  --soft: #E6E0F0;
+  --toldo: #7A689C;
+  --primary: #5E4D80;
+  --primary-dark: #5E4D80;
+  --accion: #5E4D80;
+}
+
+[data-theme='sol'] {
+  --bg: #FEFBF3;
+  --soft: #F7E6BF;
+  --toldo: #D49A2A;
+  --primary: #8A6110;
+  --primary-dark: #8A6110;
+  --accion: #8A6110;
 }
 
 *,
@@ -70,9 +114,11 @@ html {
 
 body {
   margin: 0;
-  background: #e9e5dc;
+  background: #f7f2e8;
   font-family: var(--font-body);
-  color: #1e2620;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #2d3128;
   -webkit-font-smoothing: antialiased;
 }
 

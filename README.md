@@ -14,7 +14,9 @@ Las pymes y vecinos de tu edificio, en un solo lugar. Cada vecino tiene su vitri
 
 - **Carrito artesanal:** se arma el pedido y el botón abre WhatsApp con el mensaje listo (nombre, depto, lista y total). Se guarda en `localStorage`.
 - **Horarios:** las publicaciones por horario calculan solas si están disponibles, agotadas por hoy o cuándo vuelven.
-- **3 paletas:** `frambuesa`, `oliva` y `cielo`, como variables CSS con `data-theme`.
+- **Identidad v3 «Un edificio lleno de pequeños negocios»:** la marca usa crema, oliva y terracota (Fraunces + DM Sans), con ilustraciones SVG propias (edificio, toldo, productos).
+- **8 estilos de tienda** según lo que venden (`horno`, `tierra`, `botanica`, `glow`, `pro`, `noche`, `lavanda`, `sol`), como variables CSS con `data-theme`. El toldo usa el color original y los botones una versión más profunda para cumplir contraste AA. Están en `src/data/estilos.ts`.
+- **Responsive:** móvil primero; en escritorio hay menú arriba, grillas y el pedido o la agenda en un panel lateral fijo.
 
 ## Correr en local
 

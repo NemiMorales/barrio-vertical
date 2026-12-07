@@ -4,18 +4,17 @@ import type { EstadoVisible } from '../lib/horario'
 import { Icon } from './Icon'
 import ui from './ui.module.css'
 
-export function StatusChip({ estado }: { estado: EstadoVisible }) {
-  return <span className={ui[`chip_${estado.key}`]}>{estado.label}</span>
+export function Disponibilidad({ estado }: { estado: EstadoVisible }) {
+  return <span className={ui[`disp_${estado.key}`]}>{estado.label}</span>
 }
 
-export function TopBar({ title, right }: { title: string; right?: ReactNode }) {
+export function TopBar({ right }: { right?: ReactNode }) {
   return (
-    <header className={ui.topbar}>
-      <Link to="/" className={ui.iconBtn} aria-label="Volver al inicio">
-        <Icon name="back" />
+    <header className={`${ui.wrap} ${ui.topbar}`}>
+      <Link to="/" className={ui.softBtn}>
+        <Icon name="back" /> Volver
       </Link>
-      <span className={ui.topbarTitle}>{title}</span>
-      {right ?? <span style={{ width: 44 }} aria-hidden="true" />}
+      {right}
     </header>
   )
 }
