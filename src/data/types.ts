@@ -1,0 +1,106 @@
+// Tipos con la misma forma que tendrán las tablas en Supabase.
+// En la base irán en snake_case (codigo_invitacion); acá en camelCase.
+
+export type Paleta = 'frambuesa' | 'oliva' | 'cielo'
+export type Visibilidad = 'edificio' | 'publico'
+export type EstadoOferta = 'disponible' | 'agotado_hoy' | 'agotado'
+export type PrecioTipo = 'fijo' | 'desde' | 'a_convenir'
+
+export type IlusKind =
+  | 'papas'
+  | 'bebida'
+  | 'vela'
+  | 'pila'
+  | 'cargador'
+  | 'notebook'
+  | 'termo'
+  | 'tarot'
+  | 'limpieza'
+  | 'bolsa'
+  | 'empanada'
+  | 'sopaipilla'
+  | 'bici'
+  | 'regalo'
+  | 'casa'
+  | 'helado'
+
+export interface Condominio {
+  id: string
+  nombre: string
+  codigoInvitacion: string
+}
+
+export interface Vecino {
+  id: string
+  condominioId: string
+  depto: string
+  nombre: string
+}
+
+export interface Categoria {
+  id: string
+  nombre: string
+  ilus: IlusKind
+  paleta: Paleta
+}
+
+export interface Redes {
+  instagram?: string
+  tiktok?: string
+  facebook?: string
+  web?: string
+}
+
+export interface Negocio {
+  id: string
+  vecinoId: string
+  categoriaId: string
+  slug: string
+  nombre: string
+  tipo: 'venta' | 'servicio'
+  iniciales: string
+  eslogan: string
+  bajada: string
+  descripcion: string
+  ilus: IlusKind
+  paleta: Paleta
+  visibilidad: Visibilidad
+  whatsapp: string
+  redes: Redes
+  activoHasta: string
+}
+
+export interface Horario {
+  /** 0 = domingo … 6 = sábado */
+  dias: number[]
+  desde: string
+  hasta: string
+}
+
+export interface Oferta {
+  id: string
+  negocioId: string
+  tipo: 'producto' | 'servicio'
+  nombre: string
+  descripcion?: string
+  ilus: IlusKind
+  precio: number | null
+  precioTipo: PrecioTipo
+  unidad?: string
+  modo: 'siempre' | 'horario'
+  horario?: Horario
+  estado: EstadoOferta
+  esPromo?: boolean
+  promoNota?: string
+}
+
+export interface Aviso {
+  id: string
+  vecinoId: string
+  tipo: 'pulgas' | 'regalo'
+  titulo: string
+  descripcion: string
+  precio: number | null
+  ilus: IlusKind
+  expiraEn: string
+}
