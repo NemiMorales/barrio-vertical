@@ -94,6 +94,8 @@ export interface Oferta {
   nombre: string
   descripcion?: string
   ilus: IlusKind
+  /** Foto subida por el vendedor; si no hay, se muestra el ícono */
+  foto?: string
   precio: number | null
   precioTipo: PrecioTipo
   unidad?: string

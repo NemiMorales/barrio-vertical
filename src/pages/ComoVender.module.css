@@ -1,0 +1,243 @@
+.hero {
+  margin-top: 4px;
+  background: var(--paper);
+  border-radius: 28px;
+  padding-top: 14px;
+  overflow: hidden;
+}
+
+.toldo {
+  height: 84px;
+  margin: 0 -2px;
+}
+
+.heroBody {
+  padding: 20px 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eyebrow {
+  color: var(--accion);
+}
+
+.h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 8vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.lead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 620px;
+}
+
+.nota {
+  margin: 4px 0 0;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+.pasos {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.paso {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.num {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.pasoBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.pasoTitulo {
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.pasoTexto {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #3f443a;
+}
+
+.pasoArt {
+  display: none;
+}
+
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pregunta {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 0 18px;
+}
+
+.pregunta summary {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pregunta summary::-webkit-details-marker {
+  display: none;
+}
+
+.pregunta summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.pregunta[open] summary::after {
+  content: '−';
+}
+
+.pregunta p {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #3f443a;
+}
+
+.cta {
+  margin-top: 32px;
+  background: var(--primary-dark);
+  color: #fbf3e6;
+  border-radius: 28px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctaTitulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+}
+
+.ctaTexto {
+  margin: 0;
+  font-size: 17px;
+  color: #e4e3d0;
+}
+
+.ctaBtns {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ctaBtns a:last-child {
+  border-color: #e4e3d0;
+  color: #fbf3e6;
+}
+
+@media (min-width: 640px) {
+  .pasoArt {
+    display: block;
+    width: 72px;
+    height: 72px;
+  }
+
+  .ctaBtns {
+    flex-direction: row;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toldo {
+    height: 120px;
+  }
+
+  .heroBody {
+    padding: 36px 56px 44px;
+    gap: 16px;
+  }
+
+  .lead {
+    font-size: 19px;
+  }
+
+  .pasos {
+    margin-top: 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .paso {
+    padding: 22px;
+  }
+
+  .faq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  .cta {
+    margin-top: 48px;
+    padding: 44px 56px;
+  }
+
+  .ctaTitulo {
+    font-size: 40px;
+  }
+}

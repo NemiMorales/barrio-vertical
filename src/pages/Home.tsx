@@ -78,12 +78,12 @@ export default function Home() {
         <nav className={s.topNav} aria-label="Principal">
           <a href="#vecinos">Negocios</a>
           <a href="#entre-vecinos">Entre vecinos</a>
-          <Link to="/panel" className={s.topNavCta}>
+          <Link to="/como-vender" className={s.topNavCta}>
             Publica tu negocio
           </Link>
         </nav>
-        <Link to="/panel" className={ui.outlineBtn}>
-          <Icon name="user" size={18} /> Mi cuenta
+        <Link to="/entrar" className={ui.outlineBtn}>
+          <Icon name="user" size={18} /> Entrar
         </Link>
       </header>
 

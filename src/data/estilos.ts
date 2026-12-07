@@ -25,3 +25,25 @@ export const ESTILOS: EstiloInfo[] = [
 ]
 
 export const estiloInfo = (id: Estilo) => ESTILOS.find((e) => e.id === id) ?? ESTILOS[0]
+
+/** Íconos sugeridos según el estilo de la tienda (el primero es el del estilo). */
+export const ICONOS_POR_ESTILO: Record<Estilo, IlusKind[]> = {
+  horno: ['pan', 'empanada', 'sopaipilla', 'papas', 'cupcake'],
+  tierra: ['ovillo', 'vela', 'regalo', 'bolsa'],
+  botanica: ['planta', 'limpieza', 'vela'],
+  glow: ['esmalte', 'regalo', 'vela'],
+  pro: ['notebook', 'termo', 'cargador', 'pila', 'limpieza'],
+  noche: ['tabla', 'bebida', 'regalo'],
+  lavanda: ['cupcake', 'tarot', 'vela'],
+  sol: ['jugo', 'bebida', 'papas', 'helado', 'pila'],
+}
+
+/** Íconos que sirven para cualquier tienda. */
+export const ICONOS_GENERICOS: IlusKind[] = ['bolsa', 'regalo', 'bebida', 'pan', 'helado', 'cargador', 'bici', 'casa']
+
+export const NOMBRE_ICONO: Record<IlusKind, string> = {
+  papas: 'Papas fritas', bebida: 'Bebida', vela: 'Vela', pila: 'Pila', cargador: 'Cargador', notebook: 'Notebook',
+  termo: 'Termo', tarot: 'Tarot', limpieza: 'Limpieza', bolsa: 'Bolsa de compras', empanada: 'Empanada',
+  sopaipilla: 'Sopaipilla', bici: 'Bicicleta', regalo: 'Regalo', casa: 'Casa', helado: 'Helado', pan: 'Pan',
+  planta: 'Planta', esmalte: 'Esmalte', ovillo: 'Ovillo', cupcake: 'Cupcake', jugo: 'Jugo', tabla: 'Tabla',
+}

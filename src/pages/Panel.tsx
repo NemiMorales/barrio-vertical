@@ -5,11 +5,12 @@ import { Icon } from '../components/Icon'
 import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
 import { getNegocioBySlug, getVecino, listNegocios, listOfertas } from '../data/api'
-import { ESTILOS, estiloInfo } from '../data/estilos'
-import type { Estilo, EstadoOferta, Negocio, Oferta, Vecino, Visibilidad } from '../data/types'
+import { ESTILOS, ICONOS_GENERICOS, ICONOS_POR_ESTILO, NOMBRE_ICONO, estiloInfo } from '../data/estilos'
+import type { Estilo, EstadoOferta, IlusKind, Negocio, Oferta, Vecino, Visibilidad } from '../data/types'
 import { useData } from '../data/useData'
 import { precioTexto } from '../lib/format'
 import { DIAS_LARGOS, describirHorario } from '../lib/horario'
+import { linkInstagram, usuarioInstagram } from '../lib/instagram'
 import s from './Panel.module.css'
 
 const DEMO_SLUG = 'dondeellucho'
@@ -56,7 +57,10 @@ function PanelForm({
   const [slug, setSlug] = useState(negocio.slug)
   const [vis, setVis] = useState<Visibilidad>(negocio.visibilidad)
   const [whatsapp, setWhatsapp] = useState('+56 9 ')
-  const [instagram, setInstagram] = useState(negocio.redes.instagram ?? '')
+  const [instagram, setInstagram] = useState(negocio.redes.instagram ? linkInstagram(negocio.redes.instagram) : '')
+  const [imgModo, setImgModo] = useState<'icono' | 'foto'>('icono')
+  const [icono, setIcono] = useState<IlusKind>(estiloInfo(negocio.estilo).ilus)
+  const [foto, setFoto] = useState<string | null>(null)
   const [ofertas, setOfertas] = useState(inicial)
   const [cuando, setCuando] = useState<Cuando>('hoy')
   const [dias, setDias] = useState<number[]>([5, 6])
@@ -73,6 +77,15 @@ function PanelForm({
   const slugOk = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && slug.length >= 3 && slug.length <= 30
   const slugLibre = !slugsTomados.includes(slug)
   const host = window.location.host
+  const igUsuario = usuarioInstagram(instagram)
+  const iconosEstilo = ICONOS_POR_ESTILO[estilo]
+  const iconosGenericos = ICONOS_GENERICOS.filter((k) => !iconosEstilo.includes(k))
+
+  function elegirFoto(file?: File) {
+    if (!file) return
+    if (foto) URL.revokeObjectURL(foto)
+    setFoto(URL.createObjectURL(file))
+  }
 
   const setEstado = (id: string, estado: EstadoOferta) => setOfertas((list) => list.map((o) => (o.id === id ? { ...o, estado } : o)))
 
@@ -88,7 +101,8 @@ function PanelForm({
       negocioId: negocio.id,
       tipo: 'producto',
       nombre,
-      ilus: info.ilus,
+      ilus: icono,
+      foto: imgModo === 'foto' && foto ? foto : undefined,
       precio,
       precioTipo: precio ? 'fijo' : 'a_convenir',
       modo: cuando === 'horario' ? 'horario' : 'siempre',
@@ -97,6 +111,7 @@ function PanelForm({
     }
     setOfertas((list) => [o, ...list])
     setNuevo({ ...nuevo, nombre: '', precio: '' })
+    setFoto(null)
     setToast(`¡Listo! «${nombre}» ya aparece en tu vitrina (en la demo no se guarda).`)
   }
 
@@ -119,7 +134,10 @@ function PanelForm({
 
       <main className={ui.wrap}>
         <DemoBanner>
-          Modo demo: puedes tocar todo, pero los cambios no se guardan. Así se vería el panel de <strong>{negocio.nombre}</strong>.
+          Modo demo: puedes tocar todo, pero los cambios no se guardan. Así se vería el panel de <strong>{negocio.nombre}</strong>.{' '}
+          <Link to="/como-vender" style={{ fontWeight: 600, textDecoration: 'underline' }}>
+            ¿Primera vez? Mira cómo funciona
+          </Link>
         </DemoBanner>
 
         <div className={s.cols}>
@@ -132,10 +150,9 @@ function PanelForm({
               <div className={s.cardBody}>
                 <h2 className={ui.h2}>¿Qué quieres publicar hoy?</h2>
                 <div className={s.composer}>
-                  <button type="button" className={s.foto} onClick={() => setToast('En la versión real se abre la cámara o tu galería.')}>
-                    <Icon name="camera" size={26} />
-                    Foto
-                  </button>
+                  <span className={`${ui.tile} ${s.preview}`} aria-hidden="true">
+                    {imgModo === 'foto' && foto ? <img src={foto} alt="" /> : imgModo === 'foto' ? <Icon name="camera" size={30} /> : <Ilus kind={icono} />}
+                  </span>
                   <label className={ui.field} style={{ flex: 1 }}>
                     Qué vendes
                     <textarea
@@ -147,6 +164,45 @@ function PanelForm({
                     />
                   </label>
                 </div>
+
+                <div className={ui.field}>
+                  <span>¿Foto o ícono?</span>
+                  <div className={s.seg2} role="radiogroup" aria-label="¿Foto o ícono?">
+                    <button type="button" role="radio" aria-checked={imgModo === 'icono'} className={s.segBtn} onClick={() => setImgModo('icono')}>
+                      Elegir un ícono
+                    </button>
+                    <button type="button" role="radio" aria-checked={imgModo === 'foto'} className={s.segBtn} onClick={() => setImgModo('foto')}>
+                      Subir una foto
+                    </button>
+                  </div>
+                  {imgModo === 'foto' ? (
+                    <label className={s.fotoPick}>
+                      <Icon name="camera" size={22} />
+                      {foto ? 'Cambiar foto' : 'Sacar o elegir una foto'}
+                      <input type="file" accept="image/*" className="sr-only" onChange={(e) => elegirFoto(e.target.files?.[0])} />
+                    </label>
+                  ) : (
+                    <div className={s.iconos}>
+                      <span className={ui.hint}>De tu estilo ({info.nombre})</span>
+                      <div className={s.iconGrid} role="radiogroup" aria-label="Íconos de tu estilo">
+                        {iconosEstilo.map((k) => (
+                          <button key={k} type="button" role="radio" aria-checked={icono === k} aria-label={NOMBRE_ICONO[k]} className={s.iconBtn} onClick={() => setIcono(k)}>
+                            <Ilus kind={k} />
+                          </button>
+                        ))}
+                      </div>
+                      <span className={ui.hint}>Para cualquier tienda</span>
+                      <div className={s.iconGrid} role="radiogroup" aria-label="Íconos genéricos">
+                        {iconosGenericos.map((k) => (
+                          <button key={k} type="button" role="radio" aria-checked={icono === k} aria-label={NOMBRE_ICONO[k]} className={s.iconBtn} onClick={() => setIcono(k)}>
+                            <Ilus kind={k} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <label className={ui.field}>
                   Precio
                   <span className={s.precio}>
@@ -279,12 +335,34 @@ function PanelForm({
                   <input className={ui.input} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} inputMode="tel" autoComplete="tel" />
                 </label>
 
-                <label className={ui.field}>
-                  <span>
-                    Instagram <span className={ui.hint}>(opcional)</span>
+                <div className={ui.field}>
+                  <label htmlFor="ig">
+                    Tu Instagram <span className={ui.hint}>(opcional)</span>
+                  </label>
+                  <input
+                    id="ig"
+                    className={ui.input}
+                    value={instagram}
+                    placeholder="Pega el link de tu perfil o escribe @usuario"
+                    onChange={(e) => setInstagram(e.target.value)}
+                    aria-describedby="ig-msg"
+                  />
+                  <span id="ig-msg" className={ui.hint}>
+                    {igUsuario ? (
+                      <>
+                        ✓ En tu vitrina se verá{' '}
+                        <a href={linkInstagram(igUsuario)} target="_blank" rel="noreferrer" style={{ fontWeight: 600, textDecoration: 'underline' }}>
+                          @{igUsuario}
+                        </a>{' '}
+                        con enlace directo a tu perfil.
+                      </>
+                    ) : instagram.trim() ? (
+                      <span style={{ color: 'var(--warn-text)', fontWeight: 600 }}>No reconocemos ese link. Copia el link de tu perfil desde Instagram (Compartir perfil → Copiar enlace).</span>
+                    ) : (
+                      'En Instagram: tu perfil → Compartir perfil → Copiar enlace, y pégalo acá.'
+                    )}
                   </span>
-                  <input className={ui.input} value={instagram} placeholder="tu_usuario" onChange={(e) => setInstagram(e.target.value.replace(/^@/, ''))} />
-                </label>
+                </div>
 
                 <button
                   type="button"
@@ -310,7 +388,7 @@ function PanelForm({
                   <li key={o.id} className={s.pub} data-theme={estilo}>
                     <div className={s.pubTop}>
                       <span className={`${ui.tile} ${s.pubTile}`}>
-                        <Ilus kind={o.ilus} />
+                        {o.foto ? <img src={o.foto} alt="" className={s.fotoImg} /> : <Ilus kind={o.ilus} />}
                       </span>
                       <div className={s.pubText}>
                         <strong>{o.nombre}</strong>

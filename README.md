@@ -10,7 +10,9 @@ Las pymes y vecinos de tu edificio, en un solo lugar. Cada vecino tiene su vitri
 | --- | --- |
 | `/` | Inicio: buscador, categorías, publicaciones por horario, promo, vitrinas, feria y "te lo regalo" |
 | `/:slug` | Vitrina de un negocio (ej. `/dondeellucho`). Si es de ventas tiene carrito; si es de servicios, agenda |
-| `/panel` | Panel del vendedor en modo demo: paleta, link, visibilidad, redes y publicaciones |
+| `/panel` | Panel del vendedor en modo demo: publicar con foto o ícono, Hay / Se acabó hoy / No hay, estilo, link, Instagram |
+| `/como-vender` | Guía para quienes quieren vender u ofrecer servicios (para compartir) |
+| `/entrar` | Entrada doble: «Soy vecino/a» o «Vendo u ofrezco servicios», con verificación por código y aprobación |
 
 - **Carrito artesanal:** se arma el pedido y el botón abre WhatsApp con el mensaje listo (nombre, depto, lista y total). Se guarda en `localStorage`.
 - **Horarios:** las publicaciones por horario calculan solas si están disponibles, agotadas por hoy o cuándo vuelven.

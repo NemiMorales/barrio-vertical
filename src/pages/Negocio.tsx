@@ -122,7 +122,7 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
     return (
       <div key={o.id} className={s.fila}>
         <span className={`${ui.tile} ${s.filaTile} ${e.puedePedir ? '' : ui.dim}`}>
-          <Ilus kind={o.ilus} />
+          {o.foto ? <img src={o.foto} alt="" className={s.foto} /> : <Ilus kind={o.ilus} />}
         </span>
         <div className={s.filaBody}>
           <strong className={s.filaNombre}>{o.nombre}</strong>
