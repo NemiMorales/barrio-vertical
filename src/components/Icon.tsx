@@ -62,6 +62,35 @@ const PATHS = {
   check: <path d="M5 12l5 5 9-10" />,
   minus: <path d="M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
+  camera: (
+    <>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  pot: (
+    <>
+      <path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" />
+      <path d="M2 11h20M9 7c0-1.5 1-2 1-3M14 7c0-1.5 1-2 1-3" />
+    </>
+  ),
+  basket: (
+    <>
+      <path d="M3 10h18l-2 10H5z" />
+      <path d="M8 10l3-6M16 10l-3-6M9 14v3M15 14v3M12 14v3" />
+    </>
+  ),
+  wrench: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z" />,
+  gift: (
+    <>
+      <rect x="3" y="9" width="18" height="12" rx="2" />
+      <path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z" />
+    </>
+  ),
+  store: <path d="M3 9l2-5h14l2 5M3 9h18v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 14v6h14v-6" />,
+  heart: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />,
 }
 
 export type IconName = keyof typeof PATHS

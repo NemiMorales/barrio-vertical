@@ -10,11 +10,15 @@ Las pymes y vecinos de tu edificio, en un solo lugar. Cada vecino tiene su vitri
 | --- | --- |
 | `/` | Inicio: buscador, categorías, publicaciones por horario, promo, vitrinas, feria y "te lo regalo" |
 | `/:slug` | Vitrina de un negocio (ej. `/dondeellucho`). Si es de ventas tiene carrito; si es de servicios, agenda |
-| `/panel` | Panel del vendedor en modo demo: paleta, link, visibilidad, redes y publicaciones |
+| `/panel` | Panel del vendedor en modo demo: publicar con foto o ícono, Hay / Se acabó hoy / No hay, estilo, link, Instagram |
+| `/como-vender` | Guía para quienes quieren vender u ofrecer servicios (para compartir) |
+| `/entrar` | Entrada doble: «Soy vecino/a» o «Vendo u ofrezco servicios», con verificación por código y aprobación |
 
 - **Carrito artesanal:** se arma el pedido y el botón abre WhatsApp con el mensaje listo (nombre, depto, lista y total). Se guarda en `localStorage`.
 - **Horarios:** las publicaciones por horario calculan solas si están disponibles, agotadas por hoy o cuándo vuelven.
-- **3 paletas:** `frambuesa`, `oliva` y `cielo`, como variables CSS con `data-theme`.
+- **Identidad v3 «Un edificio lleno de pequeños negocios»:** la marca usa crema, oliva y terracota (Fraunces + DM Sans), con ilustraciones SVG propias (edificio, toldo, productos).
+- **8 estilos de tienda** según lo que venden (`horno`, `tierra`, `botanica`, `glow`, `pro`, `noche`, `lavanda`, `sol`), como variables CSS con `data-theme`. El toldo usa el color original y los botones una versión más profunda para cumplir contraste AA. Están en `src/data/estilos.ts`.
+- **Responsive:** móvil primero; en escritorio hay menú arriba, grillas y el pedido o la agenda en un panel lateral fijo.
 
 ## Correr en local
 

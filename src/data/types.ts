@@ -1,7 +1,8 @@
 // Tipos con la misma forma que tendrán las tablas en Supabase.
 // En la base irán en snake_case (codigo_invitacion); acá en camelCase.
 
-export type Paleta = 'frambuesa' | 'oliva' | 'cielo'
+/** Estilo visual de cada tienda (toldo, fondos, botones). La marca Barrio Vertical va aparte. */
+export type Estilo = 'horno' | 'tierra' | 'botanica' | 'glow' | 'pro' | 'noche' | 'lavanda' | 'sol'
 export type Visibilidad = 'edificio' | 'publico'
 export type EstadoOferta = 'disponible' | 'agotado_hoy' | 'agotado'
 export type PrecioTipo = 'fijo' | 'desde' | 'a_convenir'
@@ -23,6 +24,13 @@ export type IlusKind =
   | 'regalo'
   | 'casa'
   | 'helado'
+  | 'pan'
+  | 'planta'
+  | 'esmalte'
+  | 'ovillo'
+  | 'cupcake'
+  | 'jugo'
+  | 'tabla'
 
 export interface Condominio {
   id: string
@@ -40,8 +48,8 @@ export interface Vecino {
 export interface Categoria {
   id: string
   nombre: string
-  ilus: IlusKind
-  paleta: Paleta
+  /** Estilo que sugerimos al crear una tienda de esta categoría */
+  estiloSugerido: Estilo
 }
 
 export interface Redes {
@@ -62,8 +70,10 @@ export interface Negocio {
   eslogan: string
   bajada: string
   descripcion: string
+  /** Datos prácticos visibles en la fachada: retiro, pago, etc. */
+  datos: string[]
   ilus: IlusKind
-  paleta: Paleta
+  estilo: Estilo
   visibilidad: Visibilidad
   whatsapp: string
   redes: Redes
@@ -84,6 +94,8 @@ export interface Oferta {
   nombre: string
   descripcion?: string
   ilus: IlusKind
+  /** Foto subida por el vendedor; si no hay, se muestra el ícono */
+  foto?: string
   precio: number | null
   precioTipo: PrecioTipo
   unidad?: string

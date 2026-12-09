@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { DemoBanner, Footer, StatusChip, TopBar } from '../components/Bits'
+import { useParams } from 'react-router'
+import { DemoBanner, Disponibilidad, Footer, TopBar } from '../components/Bits'
+import { Fachada } from '../components/Fachada'
 import { Icon } from '../components/Icon'
-import { Ilus, Sparkle } from '../components/Ilus'
-import { NegocioIdentity } from '../components/NegocioIdentity'
+import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
 import { getNegocioBySlug, getVecino, listOfertas } from '../data/api'
 import type { Negocio, Oferta, Vecino } from '../data/types'
@@ -30,7 +30,7 @@ export default function NegocioPage() {
 
   const { negocio, vecino, ofertas } = state.data
   return (
-    <div className={ui.page} data-theme={negocio.paleta}>
+    <div className={ui.page} data-theme={negocio.estilo}>
       {negocio.tipo === 'venta' ? (
         <Tienda key={negocio.id} negocio={negocio} vecino={vecino} ofertas={ofertas} />
       ) : (
@@ -45,25 +45,6 @@ interface Props {
   negocio: Negocio
   vecino?: Vecino
   ofertas: Oferta[]
-}
-
-function Hero({ negocio, cta, href }: { negocio: Negocio; cta: string; href: string }) {
-  return (
-    <div className={ui.heroWrap}>
-      <div className={ui.hero}>
-        <span className={ui.eyebrow}>{negocio.tipo === 'venta' ? 'Hecho en el edificio' : 'Servicio vecino'}</span>
-        <h1 className={ui.display}>{negocio.eslogan}</h1>
-        <Sparkle className={ui.heroSparkle} />
-        <p className={ui.heroText}>{negocio.bajada}</p>
-        <a href={href} className={ui.pillPrimary} style={{ marginTop: 4 }}>
-          {cta} <span aria-hidden="true">→</span>
-        </a>
-        <span className={ui.heroArt}>
-          <Ilus kind={negocio.ilus} />
-        </span>
-      </div>
-    </div>
-  )
 }
 
 function CompradorFields({ value, onChange }: { value: Comprador; onChange: (c: Comprador) => void }) {
@@ -111,7 +92,6 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
       else next[id] = q
       return next
     })
-  const add = (id: string) => setQty(id, (cart[id] ?? 0) + 1)
 
   const promos = ofertas.filter((o) => o.esPromo)
   const porHorario = ofertas.filter((o) => o.modo === 'horario' && !o.esPromo)
@@ -119,14 +99,7 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
 
   const lineas = ofertas
     .filter((o) => cart[o.id] && o.precio != null)
-    .map((o) => ({
-      id: o.id,
-      ilus: o.ilus,
-      nombre: o.nombre,
-      cantidad: cart[o.id],
-      precio: o.precio as number,
-      ok: estados.get(o.id)!.puedePedir,
-    }))
+    .map((o) => ({ id: o.id, nombre: o.nombre, cantidad: cart[o.id], precio: o.precio as number, ok: estados.get(o.id)!.puedePedir }))
   const count = lineas.reduce((n, l) => n + l.cantidad, 0)
   const total = lineas.reduce((n, l) => n + l.cantidad * l.precio, 0)
   const vendedor = vecino?.nombre ?? negocio.nombre
@@ -143,31 +116,35 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
     return () => io.disconnect()
   }, [])
 
-  const productoCard = (o: Oferta, wide = false) => {
+  const fila = (o: Oferta) => {
     const e = estados.get(o.id)!
+    const q = cart[o.id] ?? 0
     return (
-      <div key={o.id} className={wide ? s.prodWide : s.prod}>
-        <span className={`${ui.tile} ${s.prodTile} ${e.puedePedir ? '' : ui.dim}`}>
-          <Ilus kind={o.ilus} />
+      <div key={o.id} className={s.fila}>
+        <span className={`${ui.tile} ${s.filaTile} ${e.puedePedir ? '' : ui.dim}`}>
+          {o.foto ? <img src={o.foto} alt="" className={s.foto} /> : <Ilus kind={o.ilus} />}
         </span>
-        <span className={s.prodBody}>
-          <span className={ui.productName}>{o.nombre}</span>
-          {o.horario && (
-            <span className={s.prodMeta}>
-              <Icon name="clock" size={13} /> {describirHorario(o.horario)}
-            </span>
-          )}
-          <span className={s.prodBottom}>
-            <strong>{precioTexto(o)}</strong>
-            {e.puedePedir ? (
-              <button type="button" className={ui.addBtn} onClick={() => add(o.id)} aria-label={`Agregar ${o.nombre} al pedido`}>
-                <Icon name="plus" size={20} strokeWidth={2.4} />
-              </button>
-            ) : (
-              <StatusChip estado={e} />
-            )}
+        <div className={s.filaBody}>
+          <strong className={s.filaNombre}>{o.nombre}</strong>
+          <span className={s.filaPrecio}>{precioTexto(o)}</span>
+          <Disponibilidad estado={e} />
+        </div>
+        {e.puedePedir && q === 0 && (
+          <button type="button" className={ui.addBtn} onClick={() => setQty(o.id, 1)} aria-label={`Agregar ${o.nombre} al pedido`}>
+            <Icon name="plus" size={18} strokeWidth={2.4} /> Agregar
+          </button>
+        )}
+        {e.puedePedir && q > 0 && (
+          <span className={s.stepper}>
+            <button type="button" onClick={() => setQty(o.id, q - 1)} aria-label={`Quitar uno de ${o.nombre}`}>
+              <Icon name="minus" />
+            </button>
+            <span aria-live="polite">{q}</span>
+            <button type="button" onClick={() => setQty(o.id, q + 1)} aria-label={`Agregar uno de ${o.nombre}`}>
+              <Icon name="plus" />
+            </button>
           </span>
-        </span>
+        )}
       </div>
     )
   }
@@ -175,106 +152,83 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
   return (
     <>
       <TopBar
-        title={negocio.nombre}
         right={
-          <a href="#pedido" className={ui.iconBtn} aria-label={`Ver mi pedido, ${count} productos`}>
-            <Icon name="bag" />
-            {count > 0 && <span className={ui.badge}>{count}</span>}
+          <a href="#pedido" className={ui.softBtn}>
+            <Icon name="bag" size={18} /> Tu pedido {count > 0 && <span className={ui.badge}>{count}</span>}
           </a>
         }
       />
-      <Hero negocio={negocio} cta="Ver productos" href="#productos" />
-      <div className={s.layout}>
+      <main className={`${ui.wrap} ${s.layout}`}>
         <div className={s.main}>
-          <NegocioIdentity negocio={negocio} vecino={vecino} />
-
-          {porHorario.length > 0 && (
-            <section className={ui.section} id="productos">
-              <div className={ui.sectionHead}>
-                <h2 className={ui.h2}>Por horario</h2>
-                <span className={ui.meta}>se publican solos</span>
-              </div>
-              <div className={ui.hScroll}>{porHorario.map((o) => productoCard(o, true))}</div>
-            </section>
-          )}
+          <Fachada negocio={negocio} vecino={vecino} />
 
           {promos.map((o) => {
             const e = estados.get(o.id)!
-            const solo = mensajePedido(vendedor, comprador, [{ nombre: o.nombre, cantidad: 1, precio: o.precio ?? 0 }])
             return (
-              <div key={o.id} className={s.promoWrap}>
-                <div className={s.promo}>
-                  <span className={s.promoEyebrow}>Promoción</span>
-                  <span className={s.promoTitle}>{o.nombre}</span>
-                  {o.promoNota && <span className={s.promoSub}>{o.promoNota}</span>}
-                  {e.puedePedir ? (
-                    <div className={s.promoActions}>
-                      <button type="button" className={s.promoBtn} onClick={() => add(o.id)}>
-                        Agregar al pedido
-                      </button>
-                      <a className={s.promoBtnGhost} href={waLink(negocio.whatsapp, solo)} target="_blank" rel="noreferrer">
-                        Pedir ahora
-                      </a>
-                    </div>
-                  ) : (
-                    <span className={s.promoOff}>{e.label}</span>
-                  )}
-                  {o.precio != null && (
-                    <span className={s.promoBadge}>
-                      <small>solo</small>
-                      {clp(o.precio)}
-                    </span>
-                  )}
+              <div key={o.id} className={s.promo}>
+                <div className={s.promoText}>
+                  <span className={ui.eyebrow}>Promo · {o.promoNota ?? 'esta semana'}</span>
+                  <span className={s.promoNombre}>{o.nombre}</span>
+                  {o.precio != null && <span className={s.promoPrecio}>{clp(o.precio)}</span>}
                 </div>
+                {e.puedePedir ? (
+                  <button type="button" className={s.promoBtn} onClick={() => setQty(o.id, (cart[o.id] ?? 0) + 1)}>
+                    <Icon name="plus" size={18} strokeWidth={2.4} /> Agregar
+                  </button>
+                ) : (
+                  <span className={s.promoOff}>{e.label}</span>
+                )}
               </div>
             )
           })}
 
+          {porHorario.length > 0 && (
+            <section className={ui.section}>
+              <div className={ui.sectionHead}>
+                <h2 className={ui.h2}>Por horario</h2>
+                {porHorario[0].horario && <span className={ui.meta}>{describirHorario(porHorario[0].horario)}</span>}
+              </div>
+              <div className={s.filas}>{porHorario.map(fila)}</div>
+            </section>
+          )}
+
           {siempre.length > 0 && (
-            <section className={ui.section} id={porHorario.length ? undefined : 'productos'}>
-              <h2 className={ui.h2}>Siempre disponible</h2>
-              <div className={ui.grid2}>{siempre.map((o) => productoCard(o))}</div>
+            <section className={ui.section}>
+              <div className={ui.sectionHead}>
+                <h2 className={ui.h2}>Siempre hay</h2>
+              </div>
+              <div className={s.filas}>{siempre.map(fila)}</div>
             </section>
           )}
 
           <section className={ui.section}>
-            <h2 className={ui.h2}>Sobre la tienda</h2>
+            <div className={ui.sectionHead}>
+              <h2 className={ui.h2}>Sobre la tienda</h2>
+            </div>
             <p className={s.about}>{negocio.descripcion}</p>
           </section>
         </div>
+
         <aside className={s.aside} aria-label="Tu pedido">
-          <section className={s.pedidoWrap} id="pedido">
-            <div className={ui.bigCard}>
-              <div className={ui.sectionHead}>
+          <section id="pedido" className={s.panel}>
+            <span className={s.panelTira}>
+              <Tira />
+            </span>
+            <div className={s.panelBody}>
+              <div className={ui.sectionHead} style={{ padding: 0 }}>
                 <h2 className={ui.h2}>Tu pedido</h2>
                 <span className={ui.meta}>{count === 1 ? '1 producto' : `${count} productos`}</span>
               </div>
 
-              {lineas.length === 0 && <p className={ui.hint}>Toca + en lo que quieras y aparece acá.</p>}
+              {lineas.length === 0 && <p className={ui.hint}>Toca «Agregar» en lo que quieras y aparece acá.</p>}
 
               {lineas.map((l) => (
-                <div key={l.id} className={s.line}>
-                  <span className={`${ui.tile} ${s.lineTile}`}>
-                    <Ilus kind={l.ilus} />
+                <div key={l.id} className={s.linea}>
+                  <span>
+                    {l.cantidad} × {l.nombre}
+                    {!l.ok && <span className={s.lineaOff}> (ya no hay)</span>}
                   </span>
-                  <span className={s.lineBody}>
-                    <strong>{l.nombre}</strong>
-                    <span className={ui.meta}>{l.ok ? `${clp(l.precio)} c/u` : 'Ya no está disponible'}</span>
-                  </span>
-                  <span className={s.stepper}>
-                    <button type="button" onClick={() => setQty(l.id, l.cantidad - 1)} aria-label={`Quitar uno de ${l.nombre}`}>
-                      <Icon name="minus" size={18} />
-                    </button>
-                    <span aria-live="polite">{l.cantidad}</span>
-                    <button
-                      type="button"
-                      onClick={() => setQty(l.id, l.cantidad + 1)}
-                      aria-label={`Agregar uno de ${l.nombre}`}
-                      disabled={!l.ok}
-                    >
-                      <Icon name="plus" size={18} />
-                    </button>
-                  </span>
+                  <strong>{clp(l.precio * l.cantidad)}</strong>
                 </div>
               ))}
 
@@ -286,24 +240,24 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
               <CompradorFields value={comprador} onChange={setComprador} />
 
               <div className={s.preview}>
-                <span className={ui.eyebrow} style={{ color: 'var(--muted)' }}>
-                  El mensaje que se envía
-                </span>
+                <span className={s.previewLabel}>Este es el mensaje que le llega a {vendedor}:</span>
                 <div className={s.bubble}>{mensaje}</div>
               </div>
 
-              {hayNoDisponible && <p className={ui.hint}>Saca lo que ya no está disponible antes de enviar.</p>}
               {hayNoDisponible ? (
-                <button type="button" className={ui.pillDark} disabled>
-                  <Icon name="whatsapp" /> Enviar pedido por WhatsApp
-                </button>
+                <>
+                  <p className={ui.hint}>Saca lo que ya no hay antes de enviar.</p>
+                  <button type="button" className={ui.bigBtn} disabled>
+                    <Icon name="whatsapp" /> Pedir por WhatsApp
+                  </button>
+                </>
               ) : (
-                <a className={ui.pillDark} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
-                  <Icon name="whatsapp" /> {count ? 'Enviar pedido por WhatsApp' : 'Escribir por WhatsApp'}
+                <a className={ui.bigBtn} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
+                  <Icon name="whatsapp" /> {count ? 'Pedir por WhatsApp' : 'Escribir por WhatsApp'}
                 </a>
               )}
               <span className={ui.hint} style={{ textAlign: 'center' }}>
-                El pago y la entrega los coordinas directo con tu vecino.
+                El pago y la entrega los conversas directo con tu vecino.
               </span>
               {count > 0 && (
                 <button type="button" className={s.vaciar} onClick={() => setCart({})}>
@@ -313,7 +267,7 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
             </div>
           </section>
         </aside>
-      </div>
+      </main>
 
       {count > 0 && !pedidoVisible && (
         <div className={s.cartBar}>
@@ -373,43 +327,65 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
 
   return (
     <>
-      <TopBar title={negocio.nombre} />
-      <Hero negocio={negocio} cta="Agendar hora" href="#agenda" />
-      <div className={s.layout}>
+      <TopBar
+        right={
+          <a href="#agenda" className={ui.softBtn}>
+            <Icon name="calendar" size={18} /> Agendar
+          </a>
+        }
+      />
+      <main className={`${ui.wrap} ${s.layout}`}>
         <div className={s.main}>
-          <NegocioIdentity negocio={negocio} vecino={vecino} />
+          <Fachada negocio={negocio} vecino={vecino} />
 
           <section className={ui.section}>
-            <h2 className={ui.h2}>Servicios</h2>
-            <div role="radiogroup" aria-label="Elige un servicio" className={s.services}>
+            <div className={ui.sectionHead}>
+              <h2 className={ui.h2}>Servicios</h2>
+              <span className={ui.meta}>elige uno para agendar</span>
+            </div>
+            <div role="radiogroup" aria-label="Elige un servicio" className={s.filas}>
               {ofertas.map((o) => (
                 <button
                   key={o.id}
                   type="button"
                   role="radio"
                   aria-checked={o.id === servicioId}
-                  className={s.service}
+                  className={s.servicio}
                   onClick={() => setServicioId(o.id)}
                 >
-                  <span className={s.serviceTop}>
-                    <span className={ui.productName} style={{ fontSize: 20 }}>
-                      {o.nombre}
-                    </span>
-                    <strong>{precioTexto(o)}</strong>
+                  <span className={`${ui.tile} ${s.servicioTile}`}>
+                    <Ilus kind={o.ilus} />
                   </span>
-                  {o.descripcion && <span className={ui.meta}>{o.descripcion}</span>}
+                  <span className={s.filaBody}>
+                    <strong className={s.filaNombre}>{o.nombre}</strong>
+                    <span className={s.filaPrecio}>{precioTexto(o)}</span>
+                    {o.descripcion && <span className={ui.meta}>{o.descripcion}</span>}
+                  </span>
+                  <span className={s.radioDot} aria-hidden="true" />
                 </button>
               ))}
             </div>
           </section>
+
+          <section className={ui.section}>
+            <div className={ui.sectionHead}>
+              <h2 className={ui.h2}>Sobre mí</h2>
+            </div>
+            <p className={s.about}>{negocio.descripcion}</p>
+            <DemoBanner>Demo: las horas ocupadas son de ejemplo. En la versión real se leen del Google Calendar de cada vecino.</DemoBanner>
+          </section>
         </div>
+
         <aside className={s.aside} aria-label="Agenda">
-          <section className={s.pedidoWrap} id="agenda">
-            <div className={ui.bigCard}>
+          <section id="agenda" className={s.panel}>
+            <span className={s.panelTira}>
+              <Tira />
+            </span>
+            <div className={s.panelBody}>
               <div>
                 <h2 className={ui.h2}>Agenda una hora</h2>
                 <span className={s.calNote}>
-                  <Icon name="calendar" size={14} /> Solo ves horas libres
+                  <Icon name="calendar" size={14} /> Solo ves las horas libres
                 </span>
               </div>
 
@@ -453,11 +429,11 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
               <CompradorFields value={comprador} onChange={setComprador} />
 
               {mensaje ? (
-                <a className={ui.pillDark} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
-                  Reservar {DIAS_CORTOS[dia.getDay()]} {dia.getDate()}, {hora}
+                <a className={ui.bigBtn} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
+                  <Icon name="whatsapp" /> Reservar {DIAS_CORTOS[dia.getDay()]} {dia.getDate()}, {hora}
                 </a>
               ) : (
-                <button type="button" className={ui.pillDark} disabled>
+                <button type="button" className={ui.bigBtn} disabled>
                   Elige una hora
                 </button>
               )}
@@ -467,20 +443,7 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
             </div>
           </section>
         </aside>
-        <div className={s.extra}>
-          <section className={ui.section}>
-            <h2 className={ui.h2}>Sobre mí</h2>
-            <p className={s.about}>{negocio.descripcion}</p>
-          </section>
-
-          <DemoBanner>
-            Demo: las horas ocupadas son de ejemplo. En la versión real se leen del Google Calendar de cada vecino.{' '}
-            <Link to="/" style={{ textDecoration: 'underline' }}>
-              Volver al inicio
-            </Link>
-          </DemoBanner>
-        </div>
-      </div>
+      </main>
     </>
   )
 }

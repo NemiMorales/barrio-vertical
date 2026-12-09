@@ -1,296 +1,328 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Footer, StatusChip } from '../components/Bits'
-import { Icon } from '../components/Icon'
-import { Ilus, Sparkle } from '../components/Ilus'
+import { Disponibilidad, Footer } from '../components/Bits'
+import { Icon, type IconName } from '../components/Icon'
+import { Edificio, Ilus, Logo, Sparkle, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
-import { getCondominio, listAvisos, listCategorias, listNegocios, listOfertas, listVecinos } from '../data/api'
-import type { Aviso, Negocio } from '../data/types'
+import { getCondominio, listAvisos, listNegocios, listOfertas, listVecinos } from '../data/api'
+import type { Negocio } from '../data/types'
 import { useData } from '../data/useData'
 import { clp, precioTexto } from '../lib/format'
-import { describirHorario, estadoVisible } from '../lib/horario'
-import { waLink } from '../lib/whatsapp'
+import { estadoVisible } from '../lib/horario'
 import { useNow } from '../lib/useNow'
+import { waLink } from '../lib/whatsapp'
 import s from './Home.module.css'
 
-type Tab = 'todo' | 'venta' | 'servicio' | 'pulgas' | 'regalo'
+type Filtro = 'comida' | 'compras' | 'servicios' | 'regalos'
 
-const TABS: { id: Tab; label: string; titulo: string }[] = [
-  { id: 'todo', label: 'Todo', titulo: 'Vitrinas del edificio' },
-  { id: 'venta', label: 'Ventas', titulo: 'Ventas' },
-  { id: 'servicio', label: 'Servicios', titulo: 'Servicios' },
-  { id: 'pulgas', label: 'Feria de las pulgas', titulo: 'Feria de las pulgas' },
-  { id: 'regalo', label: 'Te lo regalo', titulo: 'Te lo regalo' },
+const FILTROS: { id: Filtro; label: string; icon: IconName; color: string }[] = [
+  { id: 'comida', label: 'Comida', icon: 'pot', color: '#B4553B' },
+  { id: 'compras', label: 'Compras', icon: 'basket', color: '#5C6B45' },
+  { id: 'servicios', label: 'Servicios', icon: 'wrench', color: '#2B5B6C' },
+  { id: 'regalos', label: 'Regalos y feria', icon: 'gift', color: '#B4553B' },
 ]
 
-const norm = (t: string) =>
-  t
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
+const norm = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+const deptoTexto = (d?: string) => (d ? (/^\d/.test(d) ? `Depto ${d}` : d) : '')
 
 export default function Home() {
-  const state = useData(
-    () => Promise.all([getCondominio(), listCategorias(), listNegocios(), listOfertas(), listAvisos(), listVecinos()]),
-    [],
-  )
-  const [tab, setTab] = useState<Tab>('todo')
-  const [cat, setCat] = useState<string | null>(null)
+  const state = useData(() => Promise.all([getCondominio(), listNegocios(), listOfertas(), listAvisos(), listVecinos()]), [])
+  const [filtro, setFiltro] = useState<Filtro | null>(null)
   const [q, setQ] = useState('')
   const now = useNow()
 
-  const data = state.status === 'ok' ? state.data : null
-  const [condominio, categorias, negocios, ofertas, avisos, vecinos] = data ?? [undefined, [], [], [], [], []]
-
+  const [condominio, negocios, ofertas, avisos, vecinos] = state.status === 'ok' ? state.data : [undefined, [], [], [], []]
   const negocioById = new Map(negocios.map((n) => [n.id, n]))
   const vecinoById = new Map(vecinos.map((v) => [v.id, v]))
 
-  const porHorario = ofertas
-    .filter((o) => o.modo === 'horario')
-    .map((o) => ({ o, n: negocioById.get(o.negocioId)!, e: estadoVisible(o, now) }))
-    .sort((a, b) => Number(b.e.key === 'disponible') - Number(a.e.key === 'disponible'))
-
-  const promoOferta = ofertas.find((x) => x.esPromo && estadoVisible(x, now).puedePedir) ?? ofertas.find((x) => x.esPromo)
-  const promo = promoOferta ? { o: promoOferta, n: negocioById.get(promoOferta.negocioId)! } : null
-
   const query = norm(q.trim())
-  const matchNegocio = (n: Negocio) =>
+  const filtrando = Boolean(filtro || query)
+
+  const matchFiltro = (n: Negocio) =>
+    !filtro ||
+    (filtro === 'comida' && n.categoriaId === 'comida') ||
+    (filtro === 'compras' && n.tipo === 'venta' && n.categoriaId !== 'comida') ||
+    (filtro === 'servicios' && n.tipo === 'servicio')
+  const matchQuery = (n: Negocio) =>
     !query ||
     norm(n.nombre).includes(query) ||
     norm(n.bajada).includes(query) ||
     ofertas.some((o) => o.negocioId === n.id && norm(o.nombre).includes(query))
-  const matchAviso = (a: Aviso) => !query || norm(a.titulo).includes(query) || norm(a.descripcion).includes(query)
 
-  const listaNegocios =
-    tab === 'pulgas' || tab === 'regalo'
-      ? []
-      : negocios.filter((n) => (tab === 'todo' || n.tipo === tab) && (!cat || n.categoriaId === cat) && matchNegocio(n))
-  const listaAvisos =
-    tab === 'venta' || tab === 'servicio' || cat ? [] : avisos.filter((a) => (tab === 'todo' || a.tipo === tab) && matchAviso(a))
+  const vitrinas = filtro === 'regalos' ? [] : negocios.filter((n) => matchFiltro(n) && matchQuery(n))
+  const avisosVisibles =
+    filtro && filtro !== 'regalos' ? [] : avisos.filter((a) => !query || norm(a.titulo + ' ' + a.descripcion).includes(query))
+  const total = vitrinas.length + avisosVisibles.length
 
-  const titulo = cat ? categorias.find((c) => c.id === cat)?.nombre : TABS.find((t) => t.id === tab)?.titulo
+  const ahora = ofertas
+    .filter((o) => o.modo === 'horario')
+    .map((o) => ({ o, n: negocioById.get(o.negocioId)!, e: estadoVisible(o, now) }))
+    .sort((a, b) => Number(b.e.puedePedir) - Number(a.e.puedePedir))
+    .slice(0, 4)
+
+  const promoOferta = ofertas.find((x) => x.esPromo && estadoVisible(x, now).puedePedir) ?? ofertas.find((x) => x.esPromo)
+  const promoNegocio = promoOferta && negocioById.get(promoOferta.negocioId)
 
   return (
     <div className={ui.page} data-theme="plataforma">
-      <header className={s.header}>
-        <div className={s.brand}>
-          <Ilus kind="casa" size={36} />
-          <div>
-            <div className={s.brandName}>Barrio Vertical</div>
-            <div className={ui.meta}>{condominio?.nombre ?? ' '}</div>
-          </div>
-        </div>
+      <header className={`${ui.wrap} ${s.header}`}>
+        <Link to="/" className={s.brand} aria-label="Barrio Vertical, inicio">
+          <Logo size={42} />
+          <span className={s.brandText}>
+            <span className={s.brandName}>
+              Barrio Vertical<span className={s.dot}>.</span>
+            </span>
+            <span className={ui.meta}>{condominio?.nombre ?? ' '}</span>
+          </span>
+        </Link>
         <nav className={s.topNav} aria-label="Principal">
-          <a href="#vitrinas">Vitrinas</a>
-          <a href="#vitrinas" onClick={() => setTab('servicio')}>
-            Servicios
-          </a>
-          <a href="#vitrinas" onClick={() => setTab('regalo')}>
-            Te lo regalo
-          </a>
-          <Link to="/panel" className={s.topNavCta}>
+          <a href="#vecinos">Negocios</a>
+          <a href="#entre-vecinos">Entre vecinos</a>
+          <Link to="/como-vender" className={s.topNavCta}>
             Publica tu negocio
           </Link>
         </nav>
-        <Link to="/panel" className={s.avatar} aria-label="Mi negocio">
-          <Icon name="user" size={20} />
+        <Link to="/entrar" className={ui.outlineBtn}>
+          <Icon name="user" size={18} /> Entrar
         </Link>
       </header>
 
-      <div className={ui.heroWrap}>
-        <div className={`${ui.hero} ${s.hero}`}>
-          <span className={ui.eyebrow}>Solo vecinos verificados</span>
-          <h1 className={`${ui.display} ${s.heroTitle}`}>
-            Todo lo que se vende en <em style={{ color: 'var(--primary)' }}>tu edificio.</em>
-          </h1>
-          <Sparkle className={ui.heroSparkle} color="var(--accent)" />
-          <div className={s.bubbles} aria-hidden="true">
-            <span className={s.bubble}>
-              <Ilus kind="papas" color="#C8362B" />
-            </span>
-            <span className={s.bubble}>
-              <Ilus kind="vela" color="#2F4A3A" />
-            </span>
-            <span className={s.bubble}>
-              <Ilus kind="notebook" color="#3346A8" />
-            </span>
+      <main className={ui.wrap}>
+        <section className={s.hero}>
+          <div className={s.heroText}>
+            <span className={s.hello}>Hola, vecina o vecino</span>
+            <h1 className={s.h1}>Lo que necesitas, a unos pisos de distancia.</h1>
+            <p className={s.lead}>Un edificio lleno de pequeños negocios: comida, compras y servicios de tus vecinos.</p>
           </div>
-          <label className={s.search}>
-            <span className="sr-only">Buscar en el edificio</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Papas fritas, termos, velas…" />
-            <span className={s.searchIcon} aria-hidden="true">
-              <Icon name="search" size={18} strokeWidth={2.2} />
-            </span>
-          </label>
-        </div>
-      </div>
-
-      <section className={ui.section}>
-        <h2 className={ui.h2}>Categorías</h2>
-        <div className={s.cats}>
-          {categorias.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={s.cat}
-              aria-pressed={cat === c.id}
-              onClick={() => {
-                setCat(cat === c.id ? null : c.id)
-                if (tab === 'pulgas' || tab === 'regalo') setTab('todo')
-              }}
-            >
-              <span className={s.catCircle} data-theme={c.paleta}>
-                <Ilus kind={c.ilus} />
-              </span>
-              <span className={s.catLabel}>{c.nombre}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {porHorario.length > 0 && !query && (
-        <section className={ui.section}>
-          <div className={ui.sectionHead}>
-            <h2 className={ui.h2}>Por horario</h2>
-            <span className={ui.meta}>se publican solos</span>
+          <div className={s.heroArt}>
+            <Edificio />
           </div>
-          <div className={ui.hScroll}>
-            {porHorario.map(({ o, n, e }) => (
-              <Link key={o.id} to={`/${n.slug}`} className={s.timeCard} data-theme={n.paleta}>
-                <span className={`${ui.tile} ${s.timeTile} ${e.puedePedir ? '' : ui.dim}`}>
-                  <Ilus kind={o.ilus} />
-                </span>
-                <span className={s.timeBody}>
-                  <span className={s.timeTop}>
-                    <strong>{o.nombre}</strong>
-                    <strong>{precioTexto(o)}</strong>
-                  </span>
-                  <span className={ui.meta}>{o.horario && describirHorario(o.horario)}</span>
-                  <StatusChip estado={e} />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {promo && !query && (
-        <div className={s.promoWrap}>
-          <Link to={`/${promo.n.slug}`} className={s.promo}>
-            <span className={s.promoEyebrow}>Promo de la semana</span>
-            <span className={s.promoTitle}>{promo.o.nombre}</span>
-            <span className={s.promoSub}>
-              {promo.n.nombre}
-              {promo.o.promoNota ? ` · ${promo.o.promoNota.toLowerCase()}` : ''}
-            </span>
-            <span className={s.promoCta}>
-              Ver tienda <span aria-hidden="true">→</span>
-            </span>
-            {promo.o.precio != null && (
-              <span className={s.promoBadge}>
-                <small>solo</small>
-                {clp(promo.o.precio)}
-              </span>
-            )}
-          </Link>
-        </div>
-      )}
-
-      <section className={ui.section} id="vitrinas">
-        <div className={s.tabs} role="tablist" aria-label="Secciones">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              className={s.tab}
-              onClick={() => {
-                setTab(t.id)
-                if (t.id === 'pulgas' || t.id === 'regalo') setCat(null)
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div className={ui.sectionHead}>
-          <h2 className={ui.h2}>{titulo}</h2>
-          {cat && (
-            <button type="button" className={s.clear} onClick={() => setCat(null)}>
-              Quitar filtro
-            </button>
-          )}
-        </div>
-
-        {state.status === 'loading' && <p className={ui.meta}>Cargando…</p>}
-
-        <div className={s.list}>
-          {listaNegocios.map((n) => (
-            <Link key={n.id} to={`/${n.slug}`} className={s.item} data-theme={n.paleta}>
-              <span className={`${ui.tile} ${s.itemTile}`}>
-                <Ilus kind={n.ilus} />
-              </span>
-              <span className={s.itemBody}>
-                <span className={s.itemName}>{n.nombre}</span>
-                <span className={ui.meta}>
-                  {vecinoById.get(n.vecinoId)?.depto.replace(/^(\d)/, 'Depto $1')} · {n.bajada}
-                </span>
-              </span>
-              <span className={ui.chipOutline}>{n.tipo === 'venta' ? 'Ventas' : 'Servicio'}</span>
-            </Link>
-          ))}
-
-          {listaAvisos.map((a) => {
-            const v = vecinoById.get(a.vecinoId)
-            const msg = `Hola ${v?.nombre ?? ''}, vi tu aviso "${a.titulo}" en Barrio Vertical. ¿Sigue disponible?`
-            return (
-              <a
-                key={a.id}
-                href={waLink('56900000000', msg)}
-                target="_blank"
-                rel="noreferrer"
-                className={s.item}
-                data-theme={a.tipo === 'regalo' ? 'cielo' : 'oliva'}
-              >
-                <span className={`${ui.tile} ${s.itemTile}`}>
-                  <Ilus kind={a.ilus} />
-                </span>
-                <span className={s.itemBody}>
-                  <span className={s.itemName}>{a.titulo}</span>
-                  <span className={ui.meta}>
-                    {v ? `Depto ${v.depto}` : ''} · {a.precio != null ? clp(a.precio) : 'Gratis'} · {a.descripcion}
-                  </span>
-                </span>
-                <span className={ui.chipOutline}>{a.tipo === 'regalo' ? 'Regalo' : 'Feria'}</span>
-              </a>
-            )
-          })}
-        </div>
-
-        {state.status === 'ok' && listaNegocios.length + listaAvisos.length === 0 && (
-          <p className={ui.meta}>No encontramos nada con ese filtro. Prueba con otra palabra.</p>
-        )}
-      </section>
-
-      <nav className={s.nav} aria-label="Navegación principal">
-        <div className={s.navInner}>
-          <Link to="/" className={s.navActive} aria-current="page">
-            <Icon name="home" size={18} /> Inicio
-          </Link>
-          <a href="#vitrinas" className={s.navBtn} aria-label="Ver vitrinas">
+          <form className={s.search} role="search" onSubmit={(e) => e.preventDefault()}>
             <Icon name="search" />
-          </a>
-          <Link to="/panel" className={s.navBtn} aria-label="Publicar">
-            <Icon name="plus" />
-          </Link>
-          <Link to="/panel" className={s.navBtn} aria-label="Mi negocio">
-            <Icon name="user" />
-          </Link>
+            <input
+              type="search"
+              aria-label="¿Qué estás buscando?"
+              placeholder="¿Qué estás buscando?"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+            <button type="submit" className={s.searchBtn}>
+              Buscar
+            </button>
+          </form>
+        </section>
+
+        <div className={s.filtros} role="group" aria-label="Filtrar por tipo">
+          {FILTROS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={s.filtro}
+              aria-pressed={filtro === f.id}
+              onClick={() => setFiltro(filtro === f.id ? null : f.id)}
+            >
+              <span className={s.filtroIcon} style={{ color: f.color }}>
+                <Icon name={f.icon} size={22} />
+              </span>
+              {f.label}
+            </button>
+          ))}
         </div>
-      </nav>
+
+        {filtrando && (
+          <p className={s.filtroInfo} aria-live="polite">
+            {total} resultado{total === 1 ? '' : 's'}
+            {query ? ` para «${q.trim()}»` : ''}.{' '}
+            <button
+              type="button"
+              className={s.linkBtn}
+              onClick={() => {
+                setFiltro(null)
+                setQ('')
+              }}
+            >
+              Ver todo
+            </button>
+          </p>
+        )}
+
+        {!filtrando && ahora.length > 0 && (
+          <section className={ui.section}>
+            <div className={ui.sectionHead}>
+              <h2 className={ui.h2}>{ahora.some((a) => a.e.puedePedir) ? 'Disponible ahora' : 'Por horario'}</h2>
+              <span className={ui.meta}>se actualiza solo</span>
+            </div>
+            <div className={s.ahoraGrid}>
+              {ahora.map(({ o, n, e }) => (
+                <Link key={o.id} to={`/${n.slug}`} className={s.row} data-theme={n.estilo}>
+                  <span className={`${ui.tile} ${s.rowTile} ${e.puedePedir ? '' : ui.dim}`}>
+                    <Ilus kind={o.ilus} />
+                  </span>
+                  <span className={s.rowBody}>
+                    <strong className={s.rowName}>{o.nombre}</strong>
+                    <span className={ui.meta}>
+                      {n.nombre} · {deptoTexto(vecinoById.get(n.vecinoId)?.depto)}
+                    </span>
+                    <span className={s.rowBottom}>
+                      <strong>{precioTexto(o)}</strong>
+                      <Disponibilidad estado={e} />
+                    </span>
+                  </span>
+                  <span className={s.chev}>
+                    <Icon name="chevron" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!filtrando && promoOferta && promoNegocio && (
+          <section className={ui.section}>
+            <div className={s.cartelMarco}>
+              <div className={s.cartel}>
+                <span className={s.clavo} aria-hidden="true" />
+                <span className={`${ui.eyebrow} ${s.cartelEyebrow}`}>
+                  <Sparkle /> Cartel de la semana
+                </span>
+                <span className={s.cartelTitulo}>{promoOferta.nombre}</span>
+                <span className={s.cartelSub}>
+                  {promoNegocio.nombre} · {deptoTexto(vecinoById.get(promoNegocio.vecinoId)?.depto)}
+                  {promoOferta.promoNota ? (
+                    <>
+                      <br />
+                      {promoOferta.promoNota}
+                    </>
+                  ) : null}
+                </span>
+                <span className={s.tiza} aria-hidden="true" />
+                {promoOferta.precio != null && (
+                  <span className={s.etiqueta}>
+                    <span className={s.hoyo} aria-hidden="true" />
+                    {clp(promoOferta.precio)}
+                  </span>
+                )}
+                <Link to={`/${promoNegocio.slug}`} className={s.cartelBtn}>
+                  Ver la tienda <Icon name="arrow" size={18} />
+                </Link>
+                <span className={s.cartelArt} aria-hidden="true">
+                  {promoOferta.ilus !== 'bebida' && (
+                    <span className={s.cartelBebida}>
+                      <Ilus kind="bebida" color="#C49F72" />
+                    </span>
+                  )}
+                  <span className={s.cartelProducto}>
+                    <Ilus kind={promoOferta.ilus} color="#B4553B" />
+                  </span>
+                </span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {vitrinas.length > 0 && (
+          <section className={ui.section} id="vecinos">
+            <div className={ui.sectionHead}>
+              <h2 className={ui.h2}>{filtrando ? 'Negocios' : 'Conoce a tus vecinos'}</h2>
+              <span className={ui.meta}>{vitrinas.length} en el edificio</span>
+            </div>
+            <div className={s.puestos}>
+              {vitrinas.map((n) => (
+                <Link key={n.id} to={`/${n.slug}`} className={s.puesto} data-theme={n.estilo}>
+                  <span className={s.puestoTira}>
+                    <Tira />
+                  </span>
+                  <span className={s.puestoBody}>
+                    <span className={`${ui.tile} ${s.puestoTile}`}>
+                      <span className={s.puestoArt}>
+                        <Ilus kind={n.ilus} />
+                      </span>
+                    </span>
+                    <span className={s.puestoName}>{n.nombre}</span>
+                    <span className={s.puestoQue}>{n.bajada}</span>
+                    <span className={s.puestoDepto}>{deptoTexto(vecinoById.get(n.vecinoId)?.depto)}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {avisosVisibles.length > 0 && (
+          <section className={ui.section} id="entre-vecinos">
+            <div className={ui.sectionHead}>
+              <h2 className={ui.h2}>Entre vecinos</h2>
+              <span className={ui.meta}>feria y regalos</span>
+            </div>
+            <div className={s.avisos}>
+              {avisosVisibles.map((a) => {
+                const v = vecinoById.get(a.vecinoId)
+                const msg = `Hola ${v?.nombre ?? ''}, vi tu aviso "${a.titulo}" en Barrio Vertical. ¿Sigue disponible?`
+                return (
+                  <a
+                    key={a.id}
+                    href={waLink('56900000000', msg)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={s.aviso}
+                    data-theme={a.tipo === 'regalo' ? 'pro' : 'botanica'}
+                  >
+                    <span className={`${ui.tile} ${s.avisoTile}`}>
+                      <span className={s.avisoArt}>
+                        <Ilus kind={a.ilus} />
+                      </span>
+                    </span>
+                    <span className={s.avisoTipo}>{a.tipo === 'regalo' ? 'Te lo regalo' : 'Feria'}</span>
+                    <strong className={s.avisoTitulo}>
+                      {a.titulo}
+                      {a.precio != null ? ` · ${clp(a.precio)}` : ''}
+                    </strong>
+                    <span className={ui.meta}>
+                      {deptoTexto(v?.depto)} · {a.descripcion}
+                    </span>
+                    <span className={s.avisoCta}>
+                      <Icon name="whatsapp" size={16} /> Preguntar por WhatsApp
+                    </span>
+                  </a>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {state.status === 'ok' && filtrando && total === 0 && (
+          <p className={s.vacio}>No encontramos nada con eso. Prueba con otra palabra o toca «Ver todo».</p>
+        )}
+      </main>
+
       <Footer />
+
+      <nav className={s.bottomNav} aria-label="Navegación principal">
+        <Link to="/" className={s.navItem} aria-current="page">
+          <span className={s.navIcon}>
+            <Icon name="home" />
+          </span>
+          Inicio
+        </Link>
+        <a href="#vecinos" className={s.navItem}>
+          <span className={s.navIcon}>
+            <Icon name="store" />
+          </span>
+          Negocios
+        </a>
+        <a href="#entre-vecinos" className={s.navItem}>
+          <span className={s.navIcon}>
+            <Icon name="heart" />
+          </span>
+          Comunidad
+        </a>
+        <Link to="/panel" className={s.navItem}>
+          <span className={s.navIcon}>
+            <Icon name="user" />
+          </span>
+          Mi negocio
+        </Link>
+      </nav>
     </div>
   )
 }
