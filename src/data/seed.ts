@@ -42,7 +42,7 @@ export const negocios: Negocio[] = [
     bajada: 'Bebidas, pilas, cargadores y papas fritas caseras los fines de semana.',
     descripcion: 'De todo un poco para el edificio. Si no lo tengo, pregunta y te lo consigo. Retiras en el depto o te lo bajo si estoy disponible.',
     datos: ['Retiro en el depto', 'Efectivo o transferencia'],
-    ilus: 'papas', estilo: 'sol', visibilidad: 'publico', whatsapp: WA,
+    ilus: 'papas', estilo: 'sol', visibilidad: 'publico', whatsapp: WA, whatsappAfuera: true,
     redes: { instagram: 'dondeellucho', tiktok: 'dondeellucho' }, activoHasta: HASTA,
   },
   {
@@ -51,7 +51,7 @@ export const negocios: Negocio[] = [
     bajada: 'Pan, lácteos, abarrotes y lo que se te olvidó en el súper.',
     descripcion: 'Abierto todos los días. Pan amasado en la mañana.',
     datos: ['Abierto todos los días', 'Efectivo, débito o transferencia'],
-    ilus: 'bolsa', estilo: 'horno', visibilidad: 'edificio', whatsapp: WA, redes: {}, activoHasta: HASTA,
+    ilus: 'bolsa', estilo: 'horno', visibilidad: 'edificio', whatsapp: WA, whatsappAfuera: true, redes: {}, activoHasta: HASTA,
   },
   {
     id: 'n3', vecinoId: 'v3', categoriaId: 'hogar', slug: 'velas-javi', nombre: 'Velas Javi',
@@ -59,7 +59,7 @@ export const negocios: Negocio[] = [
     bajada: 'Velas de soya hechas a mano, en frasco reutilizable.',
     descripcion: 'Hago las velas en mi depto con cera de soya y aromas suaves. Encargos para regalo con 3 días de anticipación.',
     datos: ['Encargos con 3 días', 'Transferencia'],
-    ilus: 'vela', estilo: 'tierra', visibilidad: 'publico', whatsapp: WA,
+    ilus: 'vela', estilo: 'tierra', visibilidad: 'publico', whatsapp: WA, whatsappAfuera: false,
     redes: { instagram: 'velasjavi' }, activoHasta: HASTA,
   },
   {
@@ -68,7 +68,7 @@ export const negocios: Negocio[] = [
     bajada: 'Me lo dejas en el depto. Primero diagnóstico, después decides.',
     descripcion: 'Limpieza interna, cambio de pasta térmica, cambio de piezas y optimización. Listo en 24 horas.',
     datos: ['Dejas el equipo en el depto', 'Listo en 24 h', 'Transferencia'],
-    ilus: 'notebook', estilo: 'pro', visibilidad: 'publico', whatsapp: WA,
+    ilus: 'notebook', estilo: 'pro', visibilidad: 'publico', whatsapp: WA, whatsappAfuera: true,
     redes: { instagram: 'noemimorales.dev', web: 'https://noemimorales.dev' }, activoHasta: HASTA,
   },
   {
@@ -77,7 +77,7 @@ export const negocios: Negocio[] = [
     bajada: 'Mantención y revisión de termos eléctricos a domicilio.',
     descripcion: 'Voy a tu depto, reviso ánodo, resistencia y válvula. Te explico todo antes de cambiar algo.',
     datos: ['Visita a domicilio', 'Efectivo o transferencia'],
-    ilus: 'termo', estilo: 'pro', visibilidad: 'edificio', whatsapp: WA, redes: {}, activoHasta: HASTA,
+    ilus: 'termo', estilo: 'pro', visibilidad: 'edificio', whatsapp: WA, whatsappAfuera: true, redes: {}, activoHasta: HASTA,
   },
   {
     id: 'n6', vecinoId: 'v6', categoriaId: 'servicios', slug: 'limpieza-carmen', nombre: 'Limpieza de deptos',
@@ -85,7 +85,7 @@ export const negocios: Negocio[] = [
     bajada: 'Limpieza por visita, con o sin productos.',
     descripcion: 'Trabajo en el edificio hace años. Limpieza general, profunda y de fin de arriendo.',
     datos: ['Con o sin productos', 'Transferencia'],
-    ilus: 'limpieza', estilo: 'botanica', visibilidad: 'edificio', whatsapp: WA, redes: {}, activoHasta: HASTA,
+    ilus: 'limpieza', estilo: 'botanica', visibilidad: 'edificio', whatsapp: WA, whatsappAfuera: true, redes: {}, activoHasta: HASTA,
   },
   {
     id: 'n7', vecinoId: 'v7', categoriaId: 'bienestar', slug: 'tarot-ambar', nombre: 'Tarot con Ámbar',
@@ -93,7 +93,7 @@ export const negocios: Negocio[] = [
     bajada: 'Lecturas de tarot presenciales en mi depto u online.',
     descripcion: 'Sesiones tranquilas, sin apuro. Puedes venir con una pregunta o sin ninguna.',
     datos: ['Presencial u online', 'Transferencia'],
-    ilus: 'tarot', estilo: 'lavanda', visibilidad: 'publico', whatsapp: WA,
+    ilus: 'tarot', estilo: 'lavanda', visibilidad: 'publico', whatsapp: WA, whatsappAfuera: true,
     redes: { instagram: 'tarotambar' }, activoHasta: HASTA,
   },
   {
@@ -102,7 +102,7 @@ export const negocios: Negocio[] = [
     bajada: 'Sopaipillas en la semana y empanadas de pino los sábados.',
     descripcion: 'Cocino con receta de mi mamá. Avísame con tiempo si quieres por cantidad.',
     datos: ['Retiro en el depto', 'Efectivo'],
-    ilus: 'empanada', estilo: 'horno', visibilidad: 'edificio', whatsapp: WA, redes: {}, activoHasta: HASTA,
+    ilus: 'empanada', estilo: 'horno', visibilidad: 'edificio', whatsapp: WA, whatsappAfuera: true, redes: {}, activoHasta: HASTA,
   },
   {
     id: 'n9', vecinoId: 'v11', categoriaId: 'belleza', slug: 'unas-cami', nombre: 'Uñas by Cami',
@@ -110,7 +110,7 @@ export const negocios: Negocio[] = [
     bajada: 'Esmaltado, manicure y diseños simples en mi depto.',
     descripcion: 'Atiendo con hora, todo esterilizado. Tengo más de 60 colores de esmalte.',
     datos: ['Con hora', 'Transferencia o efectivo'],
-    ilus: 'esmalte', estilo: 'glow', visibilidad: 'publico', whatsapp: WA,
+    ilus: 'esmalte', estilo: 'glow', visibilidad: 'publico', whatsapp: WA, whatsappAfuera: true,
     redes: { instagram: 'unasbycami' }, activoHasta: HASTA,
   },
   {
@@ -119,7 +119,7 @@ export const negocios: Negocio[] = [
     bajada: 'Plantas de interior, maceteros y esquejes.',
     descripcion: 'Te ayudo a elegir según la luz de tu depto. Si se te pone triste, me escribes.',
     datos: ['Retiro en el depto', 'Transferencia'],
-    ilus: 'planta', estilo: 'botanica', visibilidad: 'edificio', whatsapp: WA, redes: {}, activoHasta: HASTA,
+    ilus: 'planta', estilo: 'botanica', visibilidad: 'edificio', whatsapp: WA, whatsappAfuera: true, redes: {}, activoHasta: HASTA,
   },
   {
     id: 'n11', vecinoId: 'v13', categoriaId: 'comida', slug: 'tablas-del-12', nombre: 'Tablas del 12',
@@ -127,7 +127,7 @@ export const negocios: Negocio[] = [
     bajada: 'Tablas de quesos y picoteo por encargo.',
     descripcion: 'Arma tu tabla para 2 a 8 personas. Encargos con un día de anticipación.',
     datos: ['Encargo con 1 día', 'Transferencia'],
-    ilus: 'tabla', estilo: 'noche', visibilidad: 'publico', whatsapp: WA,
+    ilus: 'tabla', estilo: 'noche', visibilidad: 'publico', whatsapp: WA, whatsappAfuera: true,
     redes: { instagram: 'tablasdel12' }, activoHasta: HASTA,
   },
 ]

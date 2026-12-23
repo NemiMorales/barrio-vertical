@@ -76,6 +76,8 @@ export interface Negocio {
   estilo: Estilo
   visibilidad: Visibilidad
   whatsapp: string
+  /** Con vitrina pública: si quien entra desde afuera ve el WhatsApp. Adentro del edificio siempre se ve. */
+  whatsappAfuera: boolean
   redes: Redes
   activoHasta: string
 }

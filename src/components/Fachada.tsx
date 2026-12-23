@@ -14,7 +14,8 @@ const REDES: { key: keyof Negocio['redes']; icon: IconName; label: (v: string) =
 const deptoTexto = (d: string) => (/^\d/.test(d) ? `Depto ${d}` : d)
 
 /** La vitrina como fachada de almacén: toldo, letrero con el nombre y mesón con la info. */
-export function Fachada({ negocio, vecino }: { negocio: Negocio; vecino?: Vecino }) {
+/** Con `afuera`, no se muestra el depto: desde afuera nunca se ve dónde vive el vecino. */
+export function Fachada({ negocio, vecino, afuera = false }: { negocio: Negocio; vecino?: Vecino; afuera?: boolean }) {
   const [copiado, setCopiado] = useState(false)
   const host = window.location.host
   const redes = REDES.filter((r) => negocio.redes[r.key])
@@ -40,7 +41,7 @@ export function Fachada({ negocio, vecino }: { negocio: Negocio; vecino?: Vecino
         </span>
         <div className={s.nombres}>
           <h1 className={s.nombre}>{negocio.nombre}</h1>
-          {vecino && <span className={s.depto}>{deptoTexto(vecino.depto)} · vecino/a verificado/a</span>}
+          {vecino && !afuera && <span className={s.depto}>{deptoTexto(vecino.depto)} · vecino/a verificado/a</span>}
         </div>
       </div>
       <div className={s.meson}>

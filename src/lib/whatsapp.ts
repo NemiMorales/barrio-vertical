@@ -11,10 +11,12 @@ export function waLink(numero: string, mensaje: string): string {
 export interface Comprador {
   nombre: string
   depto: string
+  /** Escribe alguien de afuera del edificio (link público) */
+  afuera?: boolean
 }
 
 function saludo(vendedor: string, c: Comprador): string {
-  const quien = c.nombre.trim() ? `soy ${c.nombre.trim()}` : 'soy tu vecino/a'
+  const quien = c.nombre.trim() ? `soy ${c.nombre.trim()}` : c.afuera ? 'vi tu vitrina' : 'soy tu vecino/a'
   const depto = c.depto.trim() ? ` del depto ${c.depto.trim()}` : ''
   return `Hola ${primerNombre(vendedor)}, ${quien}${depto}.`
 }

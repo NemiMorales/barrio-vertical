@@ -14,6 +14,7 @@ Las pymes y vecinos de tu edificio, en un solo lugar. Cada vecino tiene su vitri
 | `/como-vender` | Guía para quienes quieren vender u ofrecer servicios (para compartir) |
 | `/entrar` | Entrada doble: «Soy vecino/a» o «Vendo u ofrezco servicios», con verificación por código y aprobación |
 
+- **Link de afuera:** cada vitrina elige «Solo el edificio» o «Cualquiera con el link». Desde afuera nunca se ve el depto, y el WhatsApp solo si el negocio lo deja visible en el panel. En la demo se prueba con `/:slug?vista=afuera` (ej. `/velas-javi?vista=afuera`).
 - **Carrito artesanal:** se arma el pedido y el botón abre WhatsApp con el mensaje listo (nombre, depto, lista y total). Se guarda en `localStorage`.
 - **Horarios:** las publicaciones por horario calculan solas si están disponibles, agotadas por hoy o cuándo vuelven.
 - **Identidad v3 «Un edificio lleno de pequeños negocios»:** la marca usa crema, oliva y terracota (Fraunces + DM Sans), con ilustraciones SVG propias (edificio, toldo, productos).
