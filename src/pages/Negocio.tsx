@@ -55,15 +55,28 @@ interface Props {
 
 /* ───────────────────────── Vista de afuera ───────────────────────── */
 
-/** Demo: cambia entre la vitrina que ven los vecinos y la del link público. */
+/** Demo (mientras no hay login): botón para ver la vitrina como vecino/a o como alguien de afuera. */
 function VistaDemo({ negocio, afuera }: { negocio: Negocio; afuera: boolean }) {
+  const opciones = [
+    { id: 'vecinos', label: 'Lo que ven tus vecinos', to: `/${negocio.slug}`, activo: !afuera },
+    { id: 'afuera', label: 'Lo que ven de afuera', to: `/${negocio.slug}?vista=afuera`, activo: afuera },
+  ]
   return (
-    <DemoBanner>
-      {afuera ? 'Así la ve alguien de afuera del edificio. ' : 'Así la ven tus vecinos. '}
-      <Link to={afuera ? `/${negocio.slug}` : `/${negocio.slug}?vista=afuera`} style={{ fontWeight: 600, textDecoration: 'underline' }}>
-        {afuera ? 'Ver como vecino/a' : 'Ver como alguien de afuera'}
-      </Link>
-    </DemoBanner>
+    <div className={s.vista} role="note">
+      <span className={s.vistaLabel}>Demo · ¿Quién está mirando?</span>
+      <nav className={s.vistaSeg} aria-label="Ver la vitrina como">
+        {opciones.map((o) => (
+          <Link key={o.id} to={o.to} replace preventScrollReset className={s.vistaBtn} aria-current={o.activo ? 'page' : undefined}>
+            {o.label}
+          </Link>
+        ))}
+      </nav>
+      <span className={s.vistaHint}>
+        {afuera
+          ? 'Desde afuera nunca se ve el depto, y el WhatsApp solo si el negocio lo deja visible.'
+          : 'Tus vecinos ven todo: depto, WhatsApp y pedidos directos.'}
+      </span>
+    </div>
   )
 }
 
@@ -104,9 +117,9 @@ function SoloEdificio({ negocio }: { negocio: Negocio }) {
           <Link to="/entrar" className={ui.bigBtn}>
             Entrar
           </Link>
-          <Link to={`/${negocio.slug}`} className={ui.hint} style={{ textDecoration: 'underline' }}>
-            Demo: ver como vecino/a
-          </Link>
+          <div style={{ alignSelf: 'stretch', marginTop: 8 }}>
+            <VistaDemo negocio={negocio} afuera />
+          </div>
         </div>
       </main>
       <Footer />

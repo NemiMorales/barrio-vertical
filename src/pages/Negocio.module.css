@@ -413,3 +413,61 @@
   object-fit: cover;
   border-radius: 16px;
 }
+
+/* Demo: ver como vecino/a o como alguien de afuera */
+.vista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.vistaLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vistaSeg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vistaBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+}
+
+.vistaBtn[aria-current='page'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.vistaBtn:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: 2px;
+}
+
+.vistaHint {
+  font-size: 13px;
+  line-height: 1.4;
+}
