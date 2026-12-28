@@ -47,3 +47,14 @@ export const NOMBRE_ICONO: Record<IlusKind, string> = {
   sopaipilla: 'Sopaipilla', bici: 'Bicicleta', regalo: 'Regalo', casa: 'Casa', helado: 'Helado', pan: 'Pan',
   planta: 'Planta', esmalte: 'Esmalte', ovillo: 'Ovillo', cupcake: 'Cupcake', jugo: 'Jugo', tabla: 'Tabla',
 }
+
+/** Categorías de la identidad v3. El estilo sugerido se propone al elegirla en el panel. */
+export const CATEGORIAS: { id: string; nombre: string; estiloSugerido: Estilo }[] = [
+  { id: 'comida', nombre: 'Comida', estiloSugerido: 'horno' },
+  { id: 'almacen', nombre: 'Almacén y bazar', estiloSugerido: 'sol' },
+  { id: 'hogar', nombre: 'Hogar y deco', estiloSugerido: 'tierra' },
+  { id: 'belleza', nombre: 'Belleza', estiloSugerido: 'glow' },
+  { id: 'plantas', nombre: 'Plantas', estiloSugerido: 'botanica' },
+  { id: 'servicios', nombre: 'Servicios', estiloSugerido: 'pro' },
+  { id: 'bienestar', nombre: 'Bienestar', estiloSugerido: 'lavanda' },
+]

@@ -26,6 +26,10 @@ export function Footer() {
       <a href="https://noemimorales.dev" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>
         noemimorales.dev
       </a>
+      {' · '}
+      <Link to="/privacidad" style={{ textDecoration: 'underline' }}>
+        Privacidad
+      </Link>
     </footer>
   )
 }

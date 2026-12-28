@@ -5,7 +5,7 @@ import { Fachada } from '../components/Fachada'
 import { Icon } from '../components/Icon'
 import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
-import { getNegocioBySlug, getVecino, listOfertas } from '../data/api'
+import { getNegocioBySlug, listOfertas } from '../data/api'
 import type { Negocio, Oferta, Vecino } from '../data/types'
 import { useData } from '../data/useData'
 import { clp, precioTexto } from '../lib/format'
@@ -21,8 +21,8 @@ export default function NegocioPage() {
   const state = useData(async () => {
     const negocio = await getNegocioBySlug(slug)
     if (!negocio) return null
-    const [vecino, ofertas] = await Promise.all([getVecino(negocio.vecinoId), listOfertas(negocio.id)])
-    return { negocio, vecino, ofertas }
+    const ofertas = await listOfertas(negocio)
+    return { negocio, vecino: undefined as Vecino | undefined, ofertas }
   }, [slug])
 
   if (state.status === 'loading') return <div className={ui.page} />

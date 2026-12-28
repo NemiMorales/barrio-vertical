@@ -1,27 +1,260 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { DemoBanner, Footer } from '../components/Bits'
+import { Cabecera } from '../components/Cabecera'
+import { Footer } from '../components/Bits'
 import { Icon } from '../components/Icon'
-import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
-import { getNegocioBySlug, getVecino, listNegocios, listOfertas } from '../data/api'
-import { ESTILOS, ICONOS_GENERICOS, ICONOS_POR_ESTILO, NOMBRE_ICONO, estiloInfo } from '../data/estilos'
-import type { Estilo, EstadoOferta, IlusKind, Negocio, Oferta, Vecino } from '../data/types'
-import { useData } from '../data/useData'
-import { precioTexto } from '../lib/format'
-import { DIAS_LARGOS, describirHorario } from '../lib/horario'
-import { linkInstagram, usuarioInstagram } from '../lib/instagram'
-import s from './Panel.module.css'
+import {
+  borrarPublicacion,
+  cambiarEstado,
+  crearPublicacion,
+  guardarVitrina,
+  mensajeError,
+  miVitrina,
+  misPublicaciones,
+  SLUGS_RESERVADOS,
+  subirFoto,
+  type PublicacionFila,
+  type VitrinaFila,
+} from '../data/api'
+import { CATEGORIAS, ESTILOS } from '../data/estilos'
+import type { EstadoOferta, Estilo, PrecioTipo } from '../data/types'
+import { comprimirFoto } from '../lib/comprimir'
+import { clp } from '../lib/format'
+import { fotoPublica, supabase, useSesion } from '../lib/supabase'
+import { errorDeLogin } from './Entrar'
+import s from './Formulario.module.css'
 
-const DEMO_SLUG = 'dondeellucho'
+const aSlug = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 30)
 
-type Cuando = 'siempre' | 'hoy' | 'horario'
+export default function Panel() {
+  const sesion = useSesion()
+  const [vitrina, setVitrina] = useState<VitrinaFila | null | undefined>(undefined)
+  const [errorCarga, setErrorCarga] = useState('')
 
-const CUANDO: { id: Cuando; label: string; ayuda: string }[] = [
-  { id: 'siempre', label: 'Siempre', ayuda: 'Queda en tu vitrina hasta que la saques.' },
-  { id: 'hoy', label: 'Solo hoy', ayuda: 'Se esconde sola a medianoche. Ideal para lo que cocinas en el día.' },
-  { id: 'horario', label: 'Con horario', ayuda: 'Eliges días y horas, y se publica sola cada semana.' },
-]
+  useEffect(() => {
+    if (!sesion) return
+    miVitrina().then(setVitrina, () => setErrorCarga('No pudimos cargar tu vitrina. Prueba recargando la página.'))
+  }, [sesion])
+
+  return (
+    <div className={ui.page} data-theme="plataforma">
+      <Cabecera />
+      <main className={`${ui.wrap} ${s.main}`}>
+        {sesion === undefined && <p className={ui.hint}>Cargando…</p>}
+        {sesion === null && <SinSesion />}
+        {sesion && (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+              <h1 className={s.titulo} style={{ marginRight: 'auto' }}>
+                Tu panel
+              </h1>
+              <span className={ui.hint}>{sesion.user.email}</span>
+              <button type="button" className={s.quitar} style={{ borderColor: 'var(--primary)', color: 'var(--primary-dark)' }} onClick={() => supabase.auth.signOut()}>
+                Salir
+              </button>
+            </div>
+            {errorCarga && <p className={s.error}>{errorCarga}</p>}
+            {vitrina === undefined && !errorCarga && <p className={ui.hint}>Cargando tu vitrina…</p>}
+            {vitrina !== undefined && (
+              <div className={s.columnas}>
+                <FormVitrina vitrina={vitrina} onGuardada={setVitrina} />
+                {vitrina ? <Publicaciones vitrina={vitrina} carpeta={sesion.user.id} /> : <AyudaPrimeraVez />}
+              </div>
+            )}
+          </>
+        )}
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+function SinSesion() {
+  const error = errorDeLogin()
+  return (
+    <section className={s.tarjeta} style={{ maxWidth: 640, margin: '24px auto 0' }}>
+      <h1 className={s.titulo}>Entra para ver tu panel</h1>
+      {error && (
+        <p className={s.error} role="alert">
+          {error}
+        </p>
+      )}
+      <Link to="/entrar" className={ui.bigBtn} style={{ alignSelf: 'flex-start' }}>
+        Entrar con Google
+      </Link>
+    </section>
+  )
+}
+
+function AyudaPrimeraVez() {
+  return (
+    <aside className={s.lateral}>
+      <h2 className={s.h2}>Primera vez aquí</h2>
+      <p className={ui.hint} style={{ fontSize: 16, margin: 0 }}>
+        Llena los datos de tu vitrina y guarda. Después podrás agregar tus productos o servicios con foto. Tu vitrina se publica cuando la administración la aprueba.
+      </p>
+    </aside>
+  )
+}
+
+function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onGuardada: (v: VitrinaFila) => void }) {
+  const [tipo, setTipo] = useState<'venta' | 'servicio'>(vitrina?.tipo ?? 'venta')
+  const [slug, setSlug] = useState(vitrina?.slug ?? '')
+  const [slugTocado, setSlugTocado] = useState(Boolean(vitrina))
+  const [estilo, setEstilo] = useState<Estilo>(vitrina?.estilo ?? 'horno')
+  const [guardando, setGuardando] = useState(false)
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  async function guardar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const t = (k: string) => String(f.get(k) ?? '').trim()
+    const vacio = (v: string) => (v === '' ? null : v)
+    if (SLUGS_RESERVADOS.includes(slug)) return setAviso({ ok: false, texto: 'Ese link está reservado. Prueba con otro.' })
+    setGuardando(true)
+    setAviso(null)
+    try {
+      const guardada = await guardarVitrina(
+        {
+          nombre: t('nombre'),
+          slug,
+          tipo,
+          estilo,
+          categoria: vacio(t('categoria')),
+          eslogan: vacio(t('eslogan')),
+          bajada: vacio(t('bajada')),
+          descripcion: vacio(t('descripcion')),
+          whatsapp: vacio(t('whatsapp').replace(/[^\d+ ]/g, '')),
+          instagram: vacio(t('instagram').replace(/^@/, '')),
+        },
+        vitrina?.id,
+      )
+      onGuardada(guardada)
+      setAviso({ ok: true, texto: 'Guardado.' })
+    } catch (err) {
+      setAviso({ ok: false, texto: mensajeError(err) })
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <form className={s.tarjeta} onSubmit={guardar}>
+      <h2 className={s.h2}>Tu vitrina</h2>
+      {vitrina &&
+        (vitrina.aprobada ? (
+          <p className={s.ok}>
+            Publicada en <Link to={`/${vitrina.slug}`} className={s.link}>barriovertical.cl/{vitrina.slug}</Link>
+          </p>
+        ) : (
+          <p className={s.error} style={{ background: '#f7e6bf', color: '#6b4a0c' }}>
+            Esperando que la administración apruebe tu vitrina.
+          </p>
+        ))}
+      <label className={ui.field}>
+        Nombre del negocio
+        <input
+          className={ui.input}
+          name="nombre"
+          defaultValue={vitrina?.nombre}
+          maxLength={60}
+          required
+          onChange={(e) => !slugTocado && setSlug(aSlug(e.target.value))}
+        />
+      </label>
+      <label className={ui.field}>
+        Tu link
+        <input
+          className={ui.input}
+          value={slug}
+          onChange={(e) => {
+            setSlugTocado(true)
+            setSlug(aSlug(e.target.value))
+          }}
+          required
+          minLength={3}
+        />
+        <span className={ui.hint}>barriovertical.cl/{slug || 'tu-negocio'}</span>
+      </label>
+      <div className={s.opciones} role="group" aria-label="Tipo de vitrina">
+        <button type="button" className={s.opcion} aria-pressed={tipo === 'venta'} onClick={() => setTipo('venta')}>
+          Vendo productos
+        </button>
+        <button type="button" className={s.opcion} aria-pressed={tipo === 'servicio'} onClick={() => setTipo('servicio')}>
+          Doy un servicio
+        </button>
+      </div>
+      <label className={ui.field}>
+        Categoría
+        <select
+          className={s.select}
+          name="categoria"
+          defaultValue={vitrina?.categoria ?? ''}
+          onChange={(e) => {
+            const c = CATEGORIAS.find((x) => x.id === e.target.value)
+            if (c && !vitrina) setEstilo(c.estiloSugerido)
+          }}
+        >
+          <option value="">Elige una</option>
+          {CATEGORIAS.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nombre}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={ui.field}>
+        Estilo de tu tienda
+        <select className={s.select} name="estilo" value={estilo} onChange={(e) => setEstilo(e.target.value as Estilo)}>
+          {ESTILOS.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.nombre} · {e.ideal}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={ui.field}>
+        Frase corta <span className={ui.hint}>(opcional)</span>
+        <input className={ui.input} name="eslogan" defaultValue={vitrina?.eslogan ?? ''} maxLength={80} placeholder="Ej: Tu depto, oliendo rico." />
+      </label>
+      <label className={ui.field}>
+        Qué ofreces, en una línea
+        <input className={ui.input} name="bajada" defaultValue={vitrina?.bajada ?? ''} maxLength={160} />
+      </label>
+      <label className={ui.field}>
+        Sobre tu negocio <span className={ui.hint}>(opcional)</span>
+        <textarea className={`${ui.input} ${s.textarea}`} name="descripcion" defaultValue={vitrina?.descripcion ?? ''} maxLength={1000} />
+      </label>
+      <div className={s.fila}>
+        <label className={ui.field}>
+          WhatsApp para pedidos
+          <input className={ui.input} name="whatsapp" defaultValue={vitrina?.whatsapp ?? ''} inputMode="tel" placeholder="+56 9 1234 5678" required />
+        </label>
+        <label className={ui.field}>
+          Instagram <span className={ui.hint}>(opcional)</span>
+          <input className={ui.input} name="instagram" defaultValue={vitrina?.instagram ?? ''} placeholder="tunegocio" />
+        </label>
+      </div>
+      <span className={ui.hint}>Tu WhatsApp es el único dato tuyo que se ve en tu vitrina. Tu depto nunca aparece.</span>
+      {aviso && (
+        <p className={aviso.ok ? s.ok : s.error} role="status">
+          {aviso.texto}
+        </p>
+      )}
+      <button type="submit" className={ui.bigBtn} disabled={guardando} style={{ alignSelf: 'flex-start' }}>
+        {guardando ? 'Guardando…' : 'Guardar'}
+      </button>
+    </form>
+  )
+}
 
 const ESTADOS: { id: EstadoOferta; label: string }[] = [
   { id: 'disponible', label: 'Hay' },
@@ -29,379 +262,135 @@ const ESTADOS: { id: EstadoOferta; label: string }[] = [
   { id: 'agotado', label: 'No hay' },
 ]
 
-const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0]
+function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: string }) {
+  const [lista, setLista] = useState<PublicacionFila[] | null>(null)
+  const [archivo, setArchivo] = useState<File | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState('')
 
-export default function Panel() {
-  const state = useData(async () => {
-    const negocio = (await getNegocioBySlug(DEMO_SLUG))!
-    const [ofertas, todos, vecino] = await Promise.all([listOfertas(negocio.id), listNegocios(), getVecino(negocio.vecinoId)])
-    return { negocio, vecino, ofertas, slugsTomados: todos.filter((n) => n.id !== negocio.id).map((n) => n.slug) }
-  }, [])
-
-  if (state.status !== 'ok') return <div className={ui.page} data-theme="plataforma" />
-  return <PanelForm {...state.data} />
-}
-
-function PanelForm({
-  negocio,
-  vecino,
-  ofertas: inicial,
-  slugsTomados,
-}: {
-  negocio: Negocio
-  vecino?: Vecino
-  ofertas: Oferta[]
-  slugsTomados: string[]
-}) {
-  const [estilo, setEstilo] = useState<Estilo>(negocio.estilo)
-  const [slug, setSlug] = useState(negocio.slug)
-  const [whatsapp, setWhatsapp] = useState('+56 9 ')
-  const [instagram, setInstagram] = useState(negocio.redes.instagram ? linkInstagram(negocio.redes.instagram) : '')
-  const [imgModo, setImgModo] = useState<'icono' | 'foto'>('icono')
-  const [icono, setIcono] = useState<IlusKind>(estiloInfo(negocio.estilo).ilus)
-  const [foto, setFoto] = useState<string | null>(null)
-  const [ofertas, setOfertas] = useState(inicial)
-  const [cuando, setCuando] = useState<Cuando>('hoy')
-  const [dias, setDias] = useState<number[]>([5, 6])
-  const [nuevo, setNuevo] = useState({ nombre: '', precio: '', desde: '20:00', hasta: '00:00' })
-  const [toast, setToast] = useState<string | null>(null)
-
+  const recargar = () => misPublicaciones(vitrina.id).then(setLista, () => setError('No pudimos cargar tus publicaciones.'))
   useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 3500)
-    return () => clearTimeout(t)
-  }, [toast])
+    recargar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vitrina.id])
 
-  const info = estiloInfo(estilo)
-  const slugOk = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && slug.length >= 3 && slug.length <= 30
-  const slugLibre = !slugsTomados.includes(slug)
-  const host = window.location.host
-  const igUsuario = usuarioInstagram(instagram)
-  const iconosEstilo = ICONOS_POR_ESTILO[estilo]
-  const iconosGenericos = ICONOS_GENERICOS.filter((k) => !iconosEstilo.includes(k))
-
-  function elegirFoto(file?: File) {
-    if (!file) return
-    if (foto) URL.revokeObjectURL(foto)
-    setFoto(URL.createObjectURL(file))
+  async function agregar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const f = new FormData(form)
+    const nombre = String(f.get('nombre') ?? '').trim()
+    const precioTxt = String(f.get('precio') ?? '').replace(/\D/g, '')
+    const precioTipo = String(f.get('precio_tipo')) as PrecioTipo
+    if (nombre.length < 2) return setError('Escribe qué vas a publicar.')
+    setGuardando(true)
+    setError('')
+    try {
+      let foto: string | null = null
+      if (archivo) {
+        const lista = await comprimirFoto(archivo)
+        foto = await subirFoto('fotos', carpeta, lista.blob, lista.extension)
+      }
+      await crearPublicacion({
+        vitrina_id: vitrina.id,
+        tipo: vitrina.tipo === 'servicio' ? 'servicio' : 'producto',
+        nombre,
+        precio: precioTipo === 'a_convenir' || !precioTxt ? null : Number(precioTxt),
+        precio_tipo: precioTipo,
+        foto,
+      })
+      form.reset()
+      setArchivo(null)
+      await recargar()
+    } catch {
+      setError('No pudimos guardar la publicación. Prueba de nuevo.')
+    } finally {
+      setGuardando(false)
+    }
   }
 
-  const setEstado = (id: string, estado: EstadoOferta) => setOfertas((list) => list.map((o) => (o.id === id ? { ...o, estado } : o)))
+  async function estado(p: PublicacionFila, nuevo: EstadoOferta) {
+    try {
+      await cambiarEstado(p.id, nuevo)
+      await recargar()
+    } catch {
+      setError('No pudimos cambiar el estado.')
+    }
+  }
 
-  function publicar() {
-    const nombre = nuevo.nombre.trim()
-    if (!nombre) {
-      setToast('Escribe qué vendes para poder publicarlo.')
-      return
+  async function quitar(p: PublicacionFila) {
+    if (!window.confirm(`¿Borrar «${p.nombre}»?`)) return
+    try {
+      await borrarPublicacion(p)
+      await recargar()
+    } catch {
+      setError('No pudimos borrarla.')
     }
-    const precio = Number(nuevo.precio.replace(/\D/g, '')) || null
-    const o: Oferta = {
-      id: `nuevo-${Date.now()}`,
-      negocioId: negocio.id,
-      tipo: 'producto',
-      nombre,
-      ilus: icono,
-      foto: imgModo === 'foto' && foto ? foto : undefined,
-      precio,
-      precioTipo: precio ? 'fijo' : 'a_convenir',
-      modo: cuando === 'horario' ? 'horario' : 'siempre',
-      horario: cuando === 'horario' ? { dias, desde: nuevo.desde, hasta: nuevo.hasta } : undefined,
-      estado: 'disponible',
-    }
-    setOfertas((list) => [o, ...list])
-    setNuevo({ ...nuevo, nombre: '', precio: '' })
-    setFoto(null)
-    setToast(`¡Listo! «${nombre}» ya aparece en tu vitrina (en la demo no se guarda).`)
   }
 
   return (
-    <div className={ui.page} data-theme="plataforma">
-      <header className={`${ui.wrap} ${s.header}`}>
-        <div className={s.hello}>
-          <span className={ui.meta}>Hola, {vecino?.nombre ?? 'vecino'}</span>
-          <h1 className={s.h1}>Tu negocio</h1>
-        </div>
-        <div className={s.headerBtns}>
-          <Link to="/" className={ui.softBtn}>
-            <Icon name="home" size={18} /> Inicio
-          </Link>
-          <Link to={`/${negocio.slug}`} className={ui.outlineBtn}>
-            Ver mi vitrina
-          </Link>
-        </div>
-      </header>
-
-      <main className={ui.wrap}>
-        <DemoBanner>
-          Modo demo: puedes tocar todo, pero los cambios no se guardan. Así se vería el panel de <strong>{negocio.nombre}</strong>.{' '}
-          <Link to="/como-vender" style={{ fontWeight: 600, textDecoration: 'underline' }}>
-            ¿Primera vez? Mira cómo funciona
-          </Link>
-        </DemoBanner>
-
-        <div className={s.cols}>
-          <div className={s.col}>
-            {/* Publicar */}
-            <section className={s.card} data-theme={estilo}>
-              <span className={s.cardTira}>
-                <Tira />
+    <section className={s.lateral}>
+      <h2 className={s.h2}>{vitrina.tipo === 'servicio' ? 'Tus servicios' : 'Tus productos'}</h2>
+      {lista && lista.length === 0 && <p className={ui.hint} style={{ margin: 0 }}>Todavía no publicas nada.</p>}
+      {lista && lista.length > 0 && (
+        <ul className={s.lista}>
+          {lista.map((p) => (
+            <li key={p.id} className={s.item}>
+              {p.foto ? <img src={fotoPublica(p.foto)} alt="" className={s.miniatura} /> : <span className={s.miniatura} aria-hidden="true" />}
+              <span className={s.itemTexto}>
+                <strong>{p.nombre}</strong>
+                <span className={ui.hint}>{p.precio != null ? (p.precio_tipo === 'desde' ? `Desde ${clp(p.precio)}` : clp(p.precio)) : 'A convenir'}</span>
               </span>
-              <div className={s.cardBody}>
-                <h2 className={ui.h2}>¿Qué quieres publicar hoy?</h2>
-                <div className={s.composer}>
-                  <span className={`${ui.tile} ${s.preview}`} aria-hidden="true">
-                    {imgModo === 'foto' && foto ? <img src={foto} alt="" /> : imgModo === 'foto' ? <Icon name="camera" size={30} /> : <Ilus kind={icono} />}
-                  </span>
-                  <label className={ui.field} style={{ flex: 1 }}>
-                    Qué vendes
-                    <textarea
-                      className={s.textarea}
-                      rows={3}
-                      placeholder="Ej: Papas fritas caseras, porción grande"
-                      value={nuevo.nombre}
-                      onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })}
-                    />
-                  </label>
-                </div>
-
-                <div className={ui.field}>
-                  <span>¿Foto o ícono?</span>
-                  <div className={s.seg2} role="radiogroup" aria-label="¿Foto o ícono?">
-                    <button type="button" role="radio" aria-checked={imgModo === 'icono'} className={s.segBtn} onClick={() => setImgModo('icono')}>
-                      Elegir un ícono
-                    </button>
-                    <button type="button" role="radio" aria-checked={imgModo === 'foto'} className={s.segBtn} onClick={() => setImgModo('foto')}>
-                      Subir una foto
-                    </button>
-                  </div>
-                  {imgModo === 'foto' ? (
-                    <label className={s.fotoPick}>
-                      <Icon name="camera" size={22} />
-                      {foto ? 'Cambiar foto' : 'Sacar o elegir una foto'}
-                      <input type="file" accept="image/*" className="sr-only" onChange={(e) => elegirFoto(e.target.files?.[0])} />
-                    </label>
-                  ) : (
-                    <div className={s.iconos}>
-                      <span className={ui.hint}>De tu estilo ({info.nombre})</span>
-                      <div className={s.iconGrid} role="radiogroup" aria-label="Íconos de tu estilo">
-                        {iconosEstilo.map((k) => (
-                          <button key={k} type="button" role="radio" aria-checked={icono === k} aria-label={NOMBRE_ICONO[k]} className={s.iconBtn} onClick={() => setIcono(k)}>
-                            <Ilus kind={k} />
-                          </button>
-                        ))}
-                      </div>
-                      <span className={ui.hint}>Para cualquier tienda</span>
-                      <div className={s.iconGrid} role="radiogroup" aria-label="Íconos genéricos">
-                        {iconosGenericos.map((k) => (
-                          <button key={k} type="button" role="radio" aria-checked={icono === k} aria-label={NOMBRE_ICONO[k]} className={s.iconBtn} onClick={() => setIcono(k)}>
-                            <Ilus kind={k} />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <label className={ui.field}>
-                  Precio
-                  <span className={s.precio}>
-                    <span aria-hidden="true">$</span>
-                    <input
-                      inputMode="numeric"
-                      placeholder="2.500"
-                      value={nuevo.precio}
-                      onChange={(e) => setNuevo({ ...nuevo, precio: e.target.value })}
-                    />
-                  </span>
-                </label>
-
-                <div className={ui.field}>
-                  <span>¿Cuándo lo vendes?</span>
-                  <div className={s.seg3} role="radiogroup" aria-label="¿Cuándo lo vendes?">
-                    {CUANDO.map((c) => (
-                      <button key={c.id} type="button" role="radio" aria-checked={cuando === c.id} className={s.segBtn} onClick={() => setCuando(c.id)}>
-                        {c.label}
-                      </button>
-                    ))}
-                  </div>
-                  <span className={ui.hint}>{CUANDO.find((c) => c.id === cuando)?.ayuda}</span>
-                </div>
-
-                {cuando === 'horario' && (
-                  <div className={s.horario}>
-                    <div className={s.row2}>
-                      <label className={ui.field}>
-                        Desde
-                        <input type="time" className={ui.input} value={nuevo.desde} onChange={(e) => setNuevo({ ...nuevo, desde: e.target.value })} />
-                      </label>
-                      <label className={ui.field}>
-                        Hasta
-                        <input type="time" className={ui.input} value={nuevo.hasta} onChange={(e) => setNuevo({ ...nuevo, hasta: e.target.value })} />
-                      </label>
-                    </div>
-                    <div className={s.days} role="group" aria-label="Días de venta">
-                      {ORDEN_DIAS.map((d) => {
-                        const on = dias.includes(d)
-                        return (
-                          <button
-                            key={d}
-                            type="button"
-                            aria-pressed={on}
-                            aria-label={DIAS_LARGOS[d]}
-                            className={s.dayBtn}
-                            onClick={() => setDias(on ? dias.filter((x) => x !== d) : [...dias, d])}
-                          >
-                            {DIAS_LARGOS[d].slice(0, 2).replace(/^./, (c) => c.toUpperCase())}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                <button type="button" className={ui.bigBtn} onClick={publicar}>
-                  Publicar
-                </button>
-              </div>
-            </section>
-
-            {/* Tu vitrina */}
-            <section className={s.block}>
-              <h2 className={`${ui.h2} ${s.blockTitle}`}>Tu vitrina</h2>
-              <div className={s.plain}>
-                <span className={s.label}>Estilo de tu vitrina</span>
-                <span className={ui.hint}>Te sugerimos Sol de Barrio porque vendes de todo un poco.</span>
-                <div className={s.estilos} role="radiogroup" aria-label="Estilo de tu vitrina">
-                  {ESTILOS.map((e) => (
-                    <button
-                      key={e.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={estilo === e.id}
-                      className={s.estilo}
-                      onClick={() => setEstilo(e.id)}
-                    >
-                      <span className={s.swatch} style={{ background: e.toldo, boxShadow: `0 0 0 4px ${e.suave}` }} />
-                      <span className={s.estiloText}>
-                        <span>{e.nombre}</span>
-                        <span className={s.estiloIdeal}>{e.ideal}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={s.plain}>
-                <label className={ui.field}>
-                  Tu link
-                  <span className={s.slugBox}>
-                    <span>{host}/</span>
-                    <input
-                      value={slug}
-                      onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
-                      aria-invalid={!slugOk || !slugLibre}
-                      aria-describedby="slug-msg"
-                    />
-                  </span>
-                </label>
-                <span id="slug-msg" className={ui.hint} style={{ color: slugOk && slugLibre ? 'var(--ok-text)' : 'var(--warn-text)', fontWeight: 600 }}>
-                  {!slugOk ? 'Usa de 3 a 30 letras minúsculas, números o guiones.' : !slugLibre ? 'Ese link ya lo usa otra vitrina.' : '✓ Disponible'}
-                </span>
-
-                <label className={ui.field}>
-                  WhatsApp para pedidos
-                  <span className={ui.hint}>Es el único dato tuyo que se ve en tu vitrina. Tu depto nunca aparece.</span>
-                  <input className={ui.input} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} inputMode="tel" autoComplete="tel" />
-                </label>
-
-                <div className={ui.field}>
-                  <label htmlFor="ig">
-                    Tu Instagram <span className={ui.hint}>(opcional)</span>
-                  </label>
-                  <input
-                    id="ig"
-                    className={ui.input}
-                    value={instagram}
-                    placeholder="Pega el link de tu perfil o escribe @usuario"
-                    onChange={(e) => setInstagram(e.target.value)}
-                    aria-describedby="ig-msg"
-                  />
-                  <span id="ig-msg" className={ui.hint}>
-                    {igUsuario ? (
-                      <>
-                        ✓ En tu vitrina se verá{' '}
-                        <a href={linkInstagram(igUsuario)} target="_blank" rel="noreferrer" style={{ fontWeight: 600, textDecoration: 'underline' }}>
-                          @{igUsuario}
-                        </a>{' '}
-                        con enlace directo a tu perfil.
-                      </>
-                    ) : instagram.trim() ? (
-                      <span style={{ color: 'var(--warn-text)', fontWeight: 600 }}>No reconocemos ese link. Copia el link de tu perfil desde Instagram (Compartir perfil → Copiar enlace).</span>
-                    ) : (
-                      'En Instagram: tu perfil → Compartir perfil → Copiar enlace, y pégalo acá.'
-                    )}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  className={ui.bigBtnOutline}
-                  disabled={!slugOk || !slugLibre}
-                  onClick={() => setToast('Modo demo: no se guardó nada, pero así funcionaría ✓')}
-                >
-                  Guardar cambios
-                </button>
-              </div>
-            </section>
-          </div>
-
-          <div className={s.col}>
-            {/* Publicado */}
-            <section className={s.block}>
-              <div className={s.blockHead}>
-                <h2 className={ui.h2}>Lo que tienes publicado</h2>
-                <span className={ui.hint}>Un toque para avisar si hay o se acabó.</span>
-              </div>
-              <ul className={s.pubs}>
-                {ofertas.map((o) => (
-                  <li key={o.id} className={s.pub} data-theme={estilo}>
-                    <div className={s.pubTop}>
-                      <span className={`${ui.tile} ${s.pubTile}`}>
-                        {o.foto ? <img src={o.foto} alt="" className={s.fotoImg} /> : <Ilus kind={o.ilus} />}
-                      </span>
-                      <div className={s.pubText}>
-                        <strong>{o.nombre}</strong>
-                        <span className={ui.hint}>
-                          {precioTexto(o)} · {o.modo === 'horario' && o.horario ? describirHorario(o.horario) : 'siempre'}
-                        </span>
-                      </div>
-                    </div>
-                    <div className={s.seg3} role="radiogroup" aria-label={`Disponibilidad de ${o.nombre}`}>
-                      {ESTADOS.map((e) => (
-                        <button
-                          key={e.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={o.estado === e.id}
-                          className={`${s.segBtn} ${s[`est_${e.id}`]}`}
-                          onClick={() => setEstado(o.id, e.id)}
-                        >
-                          {e.label}
-                        </button>
-                      ))}
-                    </div>
-                  </li>
+              <select className={s.select} aria-label={`Estado de ${p.nombre}`} value={p.estado} onChange={(e) => estado(p, e.target.value as EstadoOferta)}>
+                {ESTADOS.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.label}
+                  </option>
                 ))}
-              </ul>
-            </section>
-          </div>
-        </div>
-      </main>
+              </select>
+              <button type="button" className={s.quitar} onClick={() => quitar(p)} aria-label={`Borrar ${p.nombre}`}>
+                Borrar
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <div className={s.toast} role="status" aria-live="polite">
-        {toast && <span>{toast}</span>}
-      </div>
-      <Footer />
-    </div>
+      <form onSubmit={agregar} style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 8, borderTop: '1px solid var(--line)' }}>
+        <strong>Agregar</strong>
+        <label className={ui.field}>
+          Nombre
+          <input className={ui.input} name="nombre" maxLength={80} placeholder={vitrina.tipo === 'servicio' ? 'Ej: Manicure simple' : 'Ej: Empanada de pino'} />
+        </label>
+        <div className={s.fila}>
+          <label className={ui.field}>
+            Precio
+            <input className={ui.input} name="precio" inputMode="numeric" placeholder="2500" />
+          </label>
+          <label className={ui.field}>
+            Tipo de precio
+            <select className={s.select} name="precio_tipo" defaultValue="fijo" style={{ minHeight: 52 }}>
+              <option value="fijo">Precio fijo</option>
+              <option value="desde">Desde</option>
+              <option value="a_convenir">A convenir</option>
+            </select>
+          </label>
+        </div>
+        <label className={s.archivo}>
+          <input type="file" accept="image/*" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+          <span className={s.archivoBtn}>
+            <Icon name="camera" /> {archivo ? archivo.name : 'Foto (opcional)'}
+          </span>
+        </label>
+        <span className={ui.hint}>Al guardar, la foto se achica sola para la web.</span>
+        {error && (
+          <p className={s.error} role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className={ui.bigBtn} disabled={guardando}>
+          {guardando ? 'Guardando…' : 'Guardar publicación'}
+        </button>
+      </form>
+    </section>
   )
 }

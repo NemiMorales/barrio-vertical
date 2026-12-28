@@ -1,0 +1,78 @@
+.cabecera {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  text-decoration: none;
+}
+
+.nombre {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 23px;
+  color: var(--primary-dark);
+}
+
+.punto {
+  color: var(--accion);
+}
+
+.menu {
+  display: none;
+  gap: 24px;
+  font-weight: 600;
+}
+
+.menu a {
+  color: var(--primary-dark);
+  text-decoration: none;
+}
+
+.menu a:hover {
+  color: var(--accion);
+}
+
+.botones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.entrar,
+.quiero {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.entrar {
+  border: 2px solid var(--primary);
+  color: var(--primary-dark);
+}
+
+.quiero {
+  background: var(--accion);
+  color: #fffdf9;
+}
+
+@media (min-width: 900px) {
+  .menu {
+    display: flex;
+  }
+}

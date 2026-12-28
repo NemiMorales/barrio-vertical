@@ -1,11 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
-import ComoVender from './pages/ComoVender'
-import Home from './pages/Home'
+import Entrar from './pages/Entrar'
+import Inicio from './pages/Inicio'
 import NegocioPage from './pages/Negocio'
 import NotFound from './pages/NotFound'
 import Panel from './pages/Panel'
+import Privacidad from './pages/Privacidad'
+import QuieroMiVitrina from './pages/QuieroMiVitrina'
 import Root from './Root'
 import './styles/global.css'
 
@@ -13,11 +15,12 @@ const router = createBrowserRouter([
   {
     element: <Root />,
     children: [
-      { path: '/', element: <Home /> },
+      { path: '/', element: <Inicio /> },
+      { path: '/quiero-mi-vitrina', element: <QuieroMiVitrina /> },
+      { path: '/como-vender', element: <Navigate to="/quiero-mi-vitrina" replace /> },
+      { path: '/entrar', element: <Entrar /> },
       { path: '/panel', element: <Panel /> },
-      { path: '/como-vender', element: <ComoVender /> },
-      // Sin login por ahora: /entrar vuelve al inicio
-      { path: '/entrar', element: <Navigate to="/" replace /> },
+      { path: '/privacidad', element: <Privacidad /> },
       { path: '/:slug', element: <NegocioPage /> },
       { path: '*', element: <NotFound /> },
     ],

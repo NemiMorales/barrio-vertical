@@ -1,4 +1,4 @@
-import { clp, primerNombre } from './format'
+import { clp } from './format'
 
 const DEMO_NUMBER = import.meta.env.VITE_DEMO_WHATSAPP
 
@@ -18,7 +18,7 @@ export interface Comprador {
 function saludo(vendedor: string, c: Comprador): string {
   const quien = c.nombre.trim() ? `soy ${c.nombre.trim()}` : c.afuera ? 'vi tu vitrina' : 'soy tu vecino/a'
   const depto = c.depto.trim() ? ` del depto ${c.depto.trim()}` : ''
-  return `Hola ${primerNombre(vendedor)}, ${quien}${depto}.`
+  return `Hola ${vendedor}, ${quien}${depto}.`
 }
 
 export interface LineaPedido {
