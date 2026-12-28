@@ -130,7 +130,9 @@ export default function QuieroMiVitrina() {
                     <input className={ui.input} name="whatsapp" inputMode="tel" autoComplete="tel" placeholder="+56 9 1234 5678" required />
                   </label>
                   <label className={ui.field}>
-                    Instagram <span className={ui.hint}>(opcional)</span>
+                    <span>
+            Instagram <span className={ui.hint}>(opcional)</span>
+          </span>
                     <input className={ui.input} name="instagram" placeholder="@tunegocio" maxLength={60} />
                   </label>
                 </div>

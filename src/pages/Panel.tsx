@@ -222,7 +222,9 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
         </select>
       </label>
       <label className={ui.field}>
-        Frase corta <span className={ui.hint}>(opcional)</span>
+        <span>
+          Frase corta <span className={ui.hint}>(opcional)</span>
+        </span>
         <input className={ui.input} name="eslogan" defaultValue={vitrina?.eslogan ?? ''} maxLength={80} placeholder="Ej: Tu depto, oliendo rico." />
       </label>
       <label className={ui.field}>
@@ -230,7 +232,9 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
         <input className={ui.input} name="bajada" defaultValue={vitrina?.bajada ?? ''} maxLength={160} />
       </label>
       <label className={ui.field}>
-        Sobre tu negocio <span className={ui.hint}>(opcional)</span>
+        <span>
+          Sobre tu negocio <span className={ui.hint}>(opcional)</span>
+        </span>
         <textarea className={`${ui.input} ${s.textarea}`} name="descripcion" defaultValue={vitrina?.descripcion ?? ''} maxLength={1000} />
       </label>
       <div className={s.fila}>
@@ -239,7 +243,9 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
           <input className={ui.input} name="whatsapp" defaultValue={vitrina?.whatsapp ?? ''} inputMode="tel" placeholder="+56 9 1234 5678" required />
         </label>
         <label className={ui.field}>
-          Instagram <span className={ui.hint}>(opcional)</span>
+          <span>
+            Instagram <span className={ui.hint}>(opcional)</span>
+          </span>
           <input className={ui.input} name="instagram" defaultValue={vitrina?.instagram ?? ''} placeholder="tunegocio" />
         </label>
       </div>

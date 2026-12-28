@@ -16,7 +16,6 @@ export function Cabecera({ conMenu = false }: { conMenu?: boolean }) {
         <nav className={s.menu} aria-label="Principal">
           <a href="#que-ofrece">Qué ofrece</a>
           <a href="#como-funciona">Cómo funciona</a>
-          <a href="#vitrinas">Vitrinas</a>
         </nav>
       )}
       <div className={s.botones}>
