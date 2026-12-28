@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+import Cuenta from './pages/Cuenta'
 import Entrar from './pages/Entrar'
 import Inicio from './pages/Inicio'
 import NegocioPage from './pages/Negocio'
@@ -20,6 +21,7 @@ const router = createBrowserRouter([
       { path: '/como-vender', element: <Navigate to="/quiero-mi-vitrina" replace /> },
       { path: '/entrar', element: <Entrar /> },
       { path: '/panel', element: <Panel /> },
+      { path: '/cuenta', element: <Cuenta /> },
       { path: '/privacidad', element: <Privacidad /> },
       { path: '/:slug', element: <NegocioPage /> },
       { path: '*', element: <NotFound /> },

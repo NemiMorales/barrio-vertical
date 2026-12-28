@@ -57,6 +57,7 @@ export default function Panel() {
                 Tu panel
               </h1>
               <span className={ui.hint}>{sesion.user.email}</span>
+              <Link to="/cuenta" className={s.link}>Mi cuenta</Link>
               <button type="button" className={s.quitar} style={{ borderColor: 'var(--primary)', color: 'var(--primary-dark)' }} onClick={() => supabase.auth.signOut()}>
                 Salir
               </button>

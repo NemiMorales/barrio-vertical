@@ -51,7 +51,7 @@ export interface PublicacionFila {
 export type NuevaPublicacion = Pick<PublicacionFila, 'vitrina_id' | 'tipo' | 'nombre' | 'precio' | 'precio_tipo' | 'foto'>
 
 /** Slugs que la web usa para sus propias páginas. */
-export const SLUGS_RESERVADOS = ['panel', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api']
+export const SLUGS_RESERVADOS = ['panel', 'cuenta', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api']
 
 const COLUMNAS_VITRINA =
   'id, owner_id, slug, nombre, tipo, categoria, eslogan, bajada, descripcion, datos, estilo, ilus, whatsapp, instagram, portada, visible, aprobada'
@@ -212,4 +212,44 @@ export interface Solicitud {
 export async function enviarSolicitud(s: Solicitud): Promise<void> {
   const { error } = await supabase.from('solicitudes').insert(s)
   falla(error)
+}
+
+/* ───────────── Datos y cuenta ───────────── */
+
+export interface PedidoDatos {
+  nombre: string
+  contacto: string
+  pedido: 'ver' | 'corregir' | 'borrar' | 'otro'
+  mensaje: string
+}
+
+/** Pedido de alguien sin cuenta para ver, corregir o borrar sus datos. */
+export async function enviarPedidoDatos(p: PedidoDatos): Promise<void> {
+  const { error } = await supabase.from('pedidos_datos').insert(p)
+  falla(error)
+}
+
+async function borrarCarpeta(carpeta: string): Promise<void> {
+  const { data, error } = await supabase.storage.from('fotos').list(carpeta, { limit: 1000 })
+  falla(error)
+  const rutas = (data ?? []).map((f) => `${carpeta}/${f.name}`)
+  if (rutas.length) {
+    const { error: e2 } = await supabase.storage.from('fotos').remove(rutas)
+    falla(e2)
+  }
+}
+
+/** Borra la vitrina, sus publicaciones y sus fotos. La cuenta sigue. */
+export async function borrarMiVitrina(vitrinaId: string, carpeta: string): Promise<void> {
+  await borrarCarpeta(carpeta)
+  const { error } = await supabase.from('vitrinas').delete().eq('id', vitrinaId)
+  falla(error)
+}
+
+/** Borra las fotos y luego la cuenta completa (vitrina y publicaciones se van con ella). */
+export async function eliminarMiCuenta(carpeta: string): Promise<void> {
+  await borrarCarpeta(carpeta)
+  const { error } = await supabase.rpc('eliminar_mi_cuenta')
+  falla(error)
+  await supabase.auth.signOut({ scope: 'local' })
 }

@@ -1,7 +1,9 @@
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { Footer } from '../components/Bits'
 import ui from '../components/ui.module.css'
+import { enviarPedidoDatos, type PedidoDatos } from '../data/api'
 import s from './Formulario.module.css'
 
 export default function Privacidad() {
@@ -35,7 +37,7 @@ export default function Privacidad() {
           </ul>
           <p>
             Los usamos solo para revisar que vives en el edificio, escribirte y crear tu vitrina. Estos datos no se publican. Si tu solicitud no
-            sigue adelante, los borramos en un plazo de [PLAZO].
+            sigue adelante, los borramos en un plazo de 3 meses.
           </p>
 
           <h2>Si tienes vitrina</h2>
@@ -64,12 +66,18 @@ export default function Privacidad() {
             letras de la página se cargan desde Google Fonts, así que tu navegador se conecta a Google para descargarlas.
           </p>
 
-          <h2>Tus derechos</h2>
+          <h2 id="tus-datos">Tus derechos</h2>
           <p>
             Puedes pedir acceder a tus datos, corregirlos, borrarlos, oponerte a que los usemos, llevártelos a otro servicio o bloquearlos.
-            Escríbenos a [CORREO DE CONTACTO] y te respondemos dentro del plazo que fija la ley. También puedes pedir que bajemos tu vitrina
-            cuando quieras.
           </p>
+          <ul>
+            <li>
+              Si tienes vitrina, entra a <Link to="/cuenta">Mi cuenta</Link>: ahí ves tus datos, los descargas y puedes borrar tu vitrina o tu
+              cuenta completa en el momento.
+            </li>
+            <li>Si no tienes cuenta, por ejemplo porque enviaste una solicitud, usa este formulario y te respondemos dentro del plazo que fija la ley.</li>
+          </ul>
+          <PedidoDatosForm />
 
           <h2>Cambios</h2>
           <p>
@@ -79,5 +87,86 @@ export default function Privacidad() {
       </main>
       <Footer />
     </div>
+  )
+}
+
+const PEDIDOS: { valor: PedidoDatos['pedido']; texto: string }[] = [
+  { valor: 'ver', texto: 'Ver qué datos tienen' },
+  { valor: 'corregir', texto: 'Corregir mis datos' },
+  { valor: 'borrar', texto: 'Borrar mis datos' },
+  { valor: 'otro', texto: 'Otra cosa' },
+]
+
+function PedidoDatosForm() {
+  const [pedido, setPedido] = useState<PedidoDatos['pedido']>('borrar')
+  const [estado, setEstado] = useState<'listo' | 'enviando' | 'enviado'>('listo')
+  const [error, setError] = useState('')
+
+  async function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const nombre = String(f.get('nombre') ?? '').trim()
+    const contacto = String(f.get('contacto') ?? '').trim()
+    if (!nombre || contacto.length < 3) {
+      setError('Escribe tu nombre y el WhatsApp o correo que usaste en la solicitud.')
+      return
+    }
+    setError('')
+    setEstado('enviando')
+    try {
+      await enviarPedidoDatos({ nombre, contacto, pedido, mensaje: String(f.get('mensaje') ?? '').trim() })
+      setEstado('enviado')
+    } catch {
+      setError('No pudimos enviarlo. Revisa tu conexión y prueba de nuevo.')
+      setEstado('listo')
+    }
+  }
+
+  if (estado === 'enviado')
+    return (
+      <p className={s.ok} role="status">
+        Recibimos tu pedido. Te contactamos por el WhatsApp o correo que dejaste.
+      </p>
+    )
+
+  return (
+    <form className={s.tarjeta} onSubmit={enviar} noValidate style={{ marginTop: 8 }}>
+      <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
+        <legend className={ui.field} style={{ marginBottom: 8 }}>
+          ¿Qué necesitas?
+        </legend>
+        <div className={s.opciones}>
+          {PEDIDOS.map((p) => (
+            <button key={p.valor} type="button" className={s.opcion} aria-pressed={pedido === p.valor} onClick={() => setPedido(p.valor)}>
+              {p.texto}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className={s.fila}>
+        <label className={ui.field}>
+          Tu nombre
+          <input className={ui.input} name="nombre" maxLength={120} autoComplete="name" required />
+        </label>
+        <label className={ui.field}>
+          WhatsApp o correo que usaste
+          <input className={ui.input} name="contacto" maxLength={160} required />
+        </label>
+      </div>
+      <label className={ui.field}>
+        <span>
+          Detalle <span className={ui.hint}>(opcional)</span>
+        </span>
+        <textarea className={`${ui.input} ${s.textarea}`} name="mensaje" maxLength={1000} />
+      </label>
+      {error && (
+        <p className={s.error} role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className={ui.bigBtn} disabled={estado === 'enviando'} style={{ alignSelf: 'flex-start' }}>
+        {estado === 'enviando' ? 'Enviando…' : 'Enviar pedido'}
+      </button>
+    </form>
   )
 }

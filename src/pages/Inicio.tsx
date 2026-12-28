@@ -64,6 +64,12 @@ const pasaFiltro = (n: Negocio, f: Filtro | null) =>
   (f === 'compras' && n.tipo === 'venta' && n.categoriaId !== 'comida') ||
   (f === 'servicios' && n.tipo === 'servicio')
 
+const PLANES = [
+  { nombre: 'Mensual', precio: '$2.500', nota: 'al mes' },
+  { nombre: 'Semestral', precio: '$13.500', nota: 'cada 6 meses, 10% menos' },
+  { nombre: 'Anual', precio: '$25.500', nota: 'al año, 15% menos' },
+]
+
 export default function Inicio() {
   const vitrinas = useData(() => listVitrinasPublicas(), [])
   const [filtro, setFiltro] = useState<Filtro | null>(null)
@@ -167,7 +173,16 @@ export default function Inicio() {
             <div className={s.precioTexto}>
               <span className={s.eyebrowClaro}>Negocios fundadores</span>
               <h2 className={s.h2Claro}>3 meses gratis para los primeros negocios del edificio</h2>
-              <p className={s.precioSub}>Después, una cuota por semestre: [PRECIO]. Sin contratos, y puedes bajar tu vitrina cuando quieras.</p>
+              <p className={s.precioSub}>Después eliges cómo pagar. Sin contratos, y puedes bajar tu vitrina cuando quieras.</p>
+              <ul className={s.planes}>
+                {PLANES.map((p) => (
+                  <li key={p.nombre} className={s.plan}>
+                    <span className={s.planNombre}>{p.nombre}</span>
+                    <strong className={s.planPrecio}>{p.precio}</strong>
+                    <span className={s.planNota}>{p.nota}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
             <Link to="/quiero-mi-vitrina" className={s.precioBtn}>
               Quiero mi vitrina
