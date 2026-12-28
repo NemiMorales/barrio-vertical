@@ -23,7 +23,6 @@ const FILTROS: { id: Filtro; label: string; icon: IconName; color: string }[] = 
 ]
 
 const norm = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-const deptoTexto = (d?: string) => (d ? (/^\d/.test(d) ? `Depto ${d}` : d) : '')
 
 export default function Home() {
   const state = useData(() => Promise.all([getCondominio(), listNegocios(), listOfertas(), listAvisos(), listVecinos()]), [])
@@ -82,9 +81,6 @@ export default function Home() {
             Publica tu negocio
           </Link>
         </nav>
-        <Link to="/entrar" className={ui.outlineBtn}>
-          <Icon name="user" size={18} /> Entrar
-        </Link>
       </header>
 
       <main className={ui.wrap}>
@@ -161,7 +157,7 @@ export default function Home() {
                   <span className={s.rowBody}>
                     <strong className={s.rowName}>{o.nombre}</strong>
                     <span className={ui.meta}>
-                      {n.nombre} · {deptoTexto(vecinoById.get(n.vecinoId)?.depto)}
+                      {n.nombre}
                     </span>
                     <span className={s.rowBottom}>
                       <strong>{precioTexto(o)}</strong>
@@ -187,7 +183,7 @@ export default function Home() {
                 </span>
                 <span className={s.cartelTitulo}>{promoOferta.nombre}</span>
                 <span className={s.cartelSub}>
-                  {promoNegocio.nombre} · {deptoTexto(vecinoById.get(promoNegocio.vecinoId)?.depto)}
+                  {promoNegocio.nombre}
                   {promoOferta.promoNota ? (
                     <>
                       <br />
@@ -240,7 +236,6 @@ export default function Home() {
                     </span>
                     <span className={s.puestoName}>{n.nombre}</span>
                     <span className={s.puestoQue}>{n.bajada}</span>
-                    <span className={s.puestoDepto}>{deptoTexto(vecinoById.get(n.vecinoId)?.depto)}</span>
                   </span>
                 </Link>
               ))}
@@ -278,7 +273,7 @@ export default function Home() {
                       {a.precio != null ? ` · ${clp(a.precio)}` : ''}
                     </strong>
                     <span className={ui.meta}>
-                      {deptoTexto(v?.depto)} · {a.descripcion}
+                      {a.descripcion}
                     </span>
                     <span className={s.avisoCta}>
                       <Icon name="whatsapp" size={16} /> Preguntar por WhatsApp

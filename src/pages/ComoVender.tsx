@@ -5,17 +5,21 @@ import { Icon } from '../components/Icon'
 import { Ilus, Toldo } from '../components/Ilus'
 import ui from '../components/ui.module.css'
 import type { IlusKind } from '../data/types'
+import { waLink } from '../lib/whatsapp'
 import s from './ComoVender.module.css'
+
+/** WhatsApp de Barrio Vertical para quienes quieren su vitrina (variable de entorno en Vercel). */
+const CONTACTO: string | undefined = import.meta.env.VITE_CONTACTO_WHATSAPP
 
 const PASOS: { titulo: string; texto: string; ilus: IlusKind }[] = [
   {
-    titulo: 'Pide tu invitación',
-    texto: 'Entra con el link que está en el grupo de WhatsApp del edificio o con el QR del cartel del ascensor. Elige «Vendo u ofrezco servicios».',
+    titulo: 'Avísanos que quieres tu vitrina',
+    texto: 'Escribe al WhatsApp de Barrio Vertical o responde el mensaje del grupo del edificio. No necesitas crear cuenta ni clave.',
     ilus: 'casa',
   },
   {
     titulo: 'Confirmamos que vives acá',
-    texto: 'Te llega un código a tu celular y anotas tu depto. La administradora del Barrio revisa que el número esté en el grupo del edificio y aprueba tu cuenta, normalmente el mismo día.',
+    texto: 'Revisamos que tu número esté en el grupo del edificio y te dejamos la vitrina lista, normalmente el mismo día.',
     ilus: 'regalo',
   },
   {
@@ -40,7 +44,7 @@ const PASOS: { titulo: string; texto: string; ilus: IlusKind }[] = [
   },
   {
     titulo: 'Comparte tu link',
-    texto: 'Si tu vitrina es pública, comparte tu link en tus redes. Afuera solo se ve tu tienda, nunca tu depto ni el nombre del edificio.',
+    texto: 'Comparte tu link en tus redes. En tu vitrina se ve lo que vendes y tu WhatsApp para pedidos, nunca tu depto.',
     ilus: 'notebook',
   },
 ]
@@ -52,7 +56,7 @@ const PREGUNTAS = [
   },
   {
     q: '¿Y si no tengo negocio?',
-    a: 'No necesitas nada de esto. Entra como «Soy vecino/a» y listo: puedes ver todas las vitrinas, pedir por WhatsApp y usar la feria y «Te lo regalo».',
+    a: 'No necesitas nada de esto ni crear cuenta. Desde el inicio ves todas las vitrinas, pides por WhatsApp y usas la feria y «Te lo regalo».',
   },
   {
     q: '¿Puedo ofrecer servicios en vez de productos?',
@@ -60,7 +64,7 @@ const PREGUNTAS = [
   },
   {
     q: '¿Quién ve mis datos?',
-    a: 'Tu depto solo lo ven vecinos verificados. Tu WhatsApp solo se usa para que te lleguen los pedidos. Puedes borrar tu cuenta cuando quieras.',
+    a: 'Tu depto no aparece en la página. Lo único que se muestra es tu WhatsApp, para que te lleguen los pedidos. Puedes pedir que bajemos tu vitrina cuando quieras.',
   },
 ]
 
@@ -103,7 +107,7 @@ export default function ComoVender() {
               Si vendes algo o haces un servicio en el edificio, esto es para ti. En 7 pasos tienes tu vitrina y los pedidos te llegan por WhatsApp.
             </p>
             <p className={s.nota}>
-              <Icon name="heart" size={16} /> ¿Solo quieres comprar? No necesitas leer esto: entra como «Soy vecino/a».
+              <Icon name="heart" size={16} /> ¿Solo quieres comprar? No necesitas leer esto ni crear cuenta: vuelve al inicio y pide directo.
             </p>
           </div>
         </section>
@@ -143,9 +147,13 @@ export default function ComoVender() {
           <h2 className={s.ctaTitulo}>¿Te sumas?</h2>
           <p className={s.ctaTexto}>Tu vitrina queda lista en 5 minutos.</p>
           <div className={s.ctaBtns}>
-            <Link to="/entrar?rol=vendedor" className={ui.bigBtn}>
-              Quiero mi vitrina
-            </Link>
+            {CONTACTO ? (
+              <a className={ui.bigBtn} href={waLink(CONTACTO, 'Hola, quiero mi vitrina en Barrio Vertical.')} target="_blank" rel="noreferrer">
+                <Icon name="whatsapp" /> Quiero mi vitrina
+              </a>
+            ) : (
+              <span className={ui.hint}>Para sumarte, responde el mensaje de Barrio Vertical en el grupo del edificio.</span>
+            )}
             <Link to="/panel" className={ui.bigBtnOutline}>
               Ver un panel de ejemplo
             </Link>

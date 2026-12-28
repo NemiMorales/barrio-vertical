@@ -2,7 +2,9 @@
 
 Las pymes y vecinos de tu edificio, en un solo lugar. Cada vecino tiene su vitrina (ventas o servicios), y los pedidos y reservas terminan en WhatsApp.
 
-> **Estado: demo navegable.** Solo front, sin backend ni login. Todos los datos son ficticios.
+> **Estado: en línea sin login** en [barriovertical.cl](https://barriovertical.cl). Solo front, sin backend. Todos los datos son ficticios.
+>
+> Lo único de contacto que se publica es el WhatsApp de cada negocio o servicio. El depto nunca aparece en la página.
 
 ## Qué hay
 
@@ -12,9 +14,9 @@ Las pymes y vecinos de tu edificio, en un solo lugar. Cada vecino tiene su vitri
 | `/:slug` | Vitrina de un negocio (ej. `/dondeellucho`). Si es de ventas tiene carrito; si es de servicios, agenda |
 | `/panel` | Panel del vendedor en modo demo: publicar con foto o ícono, Hay / Se acabó hoy / No hay, estilo, link, Instagram |
 | `/como-vender` | Guía para quienes quieren vender u ofrecer servicios (para compartir) |
-| `/entrar` | Entrada doble: «Soy vecino/a» o «Vendo u ofrezco servicios», con verificación por código y aprobación |
+| `/entrar` | Apagada por ahora (vuelve al inicio). La pantalla de entrada queda en `src/pages/Entrar.tsx` para cuando haya login |
 
-- **Link de afuera:** cada vitrina elige «Solo el edificio» o «Cualquiera con el link». Desde afuera nunca se ve el depto, y el WhatsApp solo si el negocio lo deja visible en el panel. En la demo se prueba con `/:slug?vista=afuera` (ej. `/velas-javi?vista=afuera`).
+- **Sin login por ahora:** todas las vitrinas se ven igual para todos. Se muestra el WhatsApp del negocio y nunca el depto. El nombre y depto de quien compra van solo dentro del mensaje de WhatsApp. «Solo el edificio» y el WhatsApp oculto vuelven cuando haya login (fase 2).
 - **Carrito artesanal:** se arma el pedido y el botón abre WhatsApp con el mensaje listo (nombre, depto, lista y total). Se guarda en `localStorage`.
 - **Horarios:** las publicaciones por horario calculan solas si están disponibles, agotadas por hoy o cuándo vuelven.
 - **Identidad v3 «Un edificio lleno de pequeños negocios»:** la marca usa crema, oliva y terracota (Fraunces + DM Sans), con ilustraciones SVG propias (edificio, toldo, productos).
@@ -37,6 +39,8 @@ VITE_DEMO_WHATSAPP=56912345678
 ```
 
 En Vercel se agrega igual en *Settings → Environment Variables*.
+
+Para el botón «Quiero mi vitrina» de `/como-vender`, define `VITE_CONTACTO_WHATSAPP` con el WhatsApp de Barrio Vertical. Sin esa variable, la página pide responder el mensaje del grupo del edificio.
 
 ## Estructura
 

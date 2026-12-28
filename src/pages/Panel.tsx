@@ -6,13 +6,11 @@ import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
 import { getNegocioBySlug, getVecino, listNegocios, listOfertas } from '../data/api'
 import { ESTILOS, ICONOS_GENERICOS, ICONOS_POR_ESTILO, NOMBRE_ICONO, estiloInfo } from '../data/estilos'
-import type { Estilo, EstadoOferta, IlusKind, Negocio, Oferta, Vecino, Visibilidad } from '../data/types'
+import type { Estilo, EstadoOferta, IlusKind, Negocio, Oferta, Vecino } from '../data/types'
 import { useData } from '../data/useData'
 import { precioTexto } from '../lib/format'
 import { DIAS_LARGOS, describirHorario } from '../lib/horario'
 import { linkInstagram, usuarioInstagram } from '../lib/instagram'
-import { useStoredState } from '../lib/storage'
-import { type AjustesVitrina, ajustesKey } from '../lib/vista'
 import s from './Panel.module.css'
 
 const DEMO_SLUG = 'dondeellucho'
@@ -57,15 +55,6 @@ function PanelForm({
 }) {
   const [estilo, setEstilo] = useState<Estilo>(negocio.estilo)
   const [slug, setSlug] = useState(negocio.slug)
-  // En la demo, quién ve qué se guarda en este navegador para poder probarlo en la vitrina
-  const [ajustes, setAjustes] = useStoredState<AjustesVitrina>(ajustesKey(negocio.id), {
-    visibilidad: negocio.visibilidad,
-    whatsappAfuera: negocio.whatsappAfuera,
-  })
-  const vis = ajustes.visibilidad
-  const setVis = (v: Visibilidad) => setAjustes((a) => ({ ...a, visibilidad: v }))
-  const waAfuera = ajustes.whatsappAfuera
-  const setWaAfuera = (v: boolean) => setAjustes((a) => ({ ...a, whatsappAfuera: v }))
   const [whatsapp, setWhatsapp] = useState('+56 9 ')
   const [instagram, setInstagram] = useState(negocio.redes.instagram ? linkInstagram(negocio.redes.instagram) : '')
   const [imgModo, setImgModo] = useState<'icono' | 'foto'>('icono')
@@ -319,57 +308,11 @@ function PanelForm({
                   {!slugOk ? 'Usa de 3 a 30 letras minúsculas, números o guiones.' : !slugLibre ? 'Ese link ya lo usa otra vitrina.' : '✓ Disponible'}
                 </span>
 
-                <div className={ui.field}>
-                  <span>Quién ve tu vitrina</span>
-                  <div className={s.seg2} role="radiogroup" aria-label="Quién ve tu vitrina">
-                    {(
-                      [
-                        ['edificio', 'Solo el edificio'],
-                        ['publico', 'Cualquiera con el link'],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button key={id} type="button" role="radio" aria-checked={vis === id} className={s.segBtn} onClick={() => setVis(id)}>
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <span className={ui.hint}>
-                    {vis === 'publico'
-                      ? 'Afuera se ve tu vitrina, promos y redes. Tu WhatsApp, solo si tú quieres. Nunca tu depto ni el nombre del edificio.'
-                      : 'Si alguien de afuera abre tu link, le pedimos iniciar sesión.'}
-                  </span>
-                </div>
-
                 <label className={ui.field}>
                   WhatsApp para pedidos
+                  <span className={ui.hint}>Es el único dato tuyo que se ve en tu vitrina. Tu depto nunca aparece.</span>
                   <input className={ui.input} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} inputMode="tel" autoComplete="tel" />
                 </label>
-
-                {vis === 'publico' && (
-                  <div className={ui.field}>
-                    <span>Tu WhatsApp en el link de afuera</span>
-                    <div className={s.seg2} role="radiogroup" aria-label="Tu WhatsApp en el link de afuera">
-                      {(
-                        [
-                          [true, 'Se ve'],
-                          [false, 'No se ve'],
-                        ] as const
-                      ).map(([v, label]) => (
-                        <button key={label} type="button" role="radio" aria-checked={waAfuera === v} className={s.segBtn} onClick={() => setWaAfuera(v)}>
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <span className={ui.hint}>
-                      {waAfuera
-                        ? 'Quien abra tu link desde afuera puede pedirte por WhatsApp.'
-                        : 'Tus vecinos te piden por WhatsApp igual. Desde afuera ven tu vitrina y tus redes, pero no tu número.'}{' '}
-                      <Link to={`/${negocio.slug}?vista=afuera`} style={{ fontWeight: 600, textDecoration: 'underline' }}>
-                        Ver cómo se ve afuera
-                      </Link>
-                    </span>
-                  </div>
-                )}
 
                 <div className={ui.field}>
                   <label htmlFor="ig">

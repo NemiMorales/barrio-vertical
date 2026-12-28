@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { DemoBanner, Disponibilidad, Footer, TopBar } from '../components/Bits'
 import { Fachada } from '../components/Fachada'
 import { Icon } from '../components/Icon'
@@ -12,14 +12,12 @@ import { clp, precioTexto } from '../lib/format'
 import { DIAS_CORTOS, DIAS_LARGOS, describirHorario, estadoVisible } from '../lib/horario'
 import { useStoredState } from '../lib/storage'
 import { useNow } from '../lib/useNow'
-import { conAjustes, useVistaAfuera } from '../lib/vista'
 import { type Comprador, mensajePedido, mensajeReserva, waLink } from '../lib/whatsapp'
 import NotFound from './NotFound'
 import s from './Negocio.module.css'
 
 export default function NegocioPage() {
   const { slug = '' } = useParams()
-  const afuera = useVistaAfuera()
   const state = useData(async () => {
     const negocio = await getNegocioBySlug(slug)
     if (!negocio) return null
@@ -30,15 +28,13 @@ export default function NegocioPage() {
   if (state.status === 'loading') return <div className={ui.page} />
   if (state.status === 'error' || !state.data) return <NotFound />
 
-  const { vecino, ofertas } = state.data
-  const negocio = conAjustes(state.data.negocio)
-  if (afuera && negocio.visibilidad === 'edificio') return <SoloEdificio negocio={negocio} />
+  const { negocio, vecino, ofertas } = state.data
   return (
     <div className={ui.page} data-theme={negocio.estilo}>
       {negocio.tipo === 'venta' ? (
-        <Tienda key={negocio.id} negocio={negocio} vecino={vecino} ofertas={ofertas} afuera={afuera} />
+        <Tienda key={negocio.id} negocio={negocio} vecino={vecino} ofertas={ofertas} />
       ) : (
-        <Servicio key={negocio.id} negocio={negocio} vecino={vecino} ofertas={ofertas} afuera={afuera} />
+        <Servicio key={negocio.id} negocio={negocio} vecino={vecino} ofertas={ofertas} />
       )}
       <Footer />
     </div>
@@ -49,85 +45,9 @@ interface Props {
   negocio: Negocio
   vecino?: Vecino
   ofertas: Oferta[]
-  /** La está mirando alguien que no vive en el edificio (link público). */
-  afuera: boolean
 }
 
-/* ───────────────────────── Vista de afuera ───────────────────────── */
-
-/** Demo (mientras no hay login): botón para ver la vitrina como vecino/a o como alguien de afuera. */
-function VistaDemo({ negocio, afuera }: { negocio: Negocio; afuera: boolean }) {
-  const opciones = [
-    { id: 'vecinos', label: 'Lo que ven tus vecinos', to: `/${negocio.slug}`, activo: !afuera },
-    { id: 'afuera', label: 'Lo que ven de afuera', to: `/${negocio.slug}?vista=afuera`, activo: afuera },
-  ]
-  return (
-    <div className={s.vista} role="note">
-      <span className={s.vistaLabel}>Demo · ¿Quién está mirando?</span>
-      <nav className={s.vistaSeg} aria-label="Ver la vitrina como">
-        {opciones.map((o) => (
-          <Link key={o.id} to={o.to} replace preventScrollReset className={s.vistaBtn} aria-current={o.activo ? 'page' : undefined}>
-            {o.label}
-          </Link>
-        ))}
-      </nav>
-      <span className={s.vistaHint}>
-        {afuera
-          ? 'Desde afuera nunca se ve el depto, y el WhatsApp solo si el negocio lo deja visible.'
-          : 'Tus vecinos ven todo: depto, WhatsApp y pedidos directos.'}
-      </span>
-    </div>
-  )
-}
-
-/** Reemplaza el botón de WhatsApp cuando el negocio no lo muestra afuera. */
-function ContactoAfuera({ negocio }: { negocio: Negocio }) {
-  const ig = negocio.redes.instagram
-  return (
-    <>
-      {ig ? (
-        <a className={ui.bigBtn} href={`https://instagram.com/${ig}`} target="_blank" rel="noreferrer">
-          <Icon name="instagram" /> Escribir por Instagram
-        </a>
-      ) : (
-        <button type="button" className={ui.bigBtn} disabled>
-          <Icon name="whatsapp" /> Pedidos solo dentro del edificio
-        </button>
-      )}
-      <span className={ui.hint} style={{ textAlign: 'center' }}>
-        {negocio.nombre} recibe pedidos por WhatsApp solo de sus vecinos.
-      </span>
-    </>
-  )
-}
-
-/** Vitrina "Solo el edificio" abierta desde afuera: se pide entrar. */
-function SoloEdificio({ negocio }: { negocio: Negocio }) {
-  return (
-    <div className={ui.page} data-theme="plataforma">
-      <main className={ui.wrap} style={{ paddingTop: 40 }}>
-        <div style={{ background: 'var(--paper)', borderRadius: 24, padding: '28px 24px', maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
-          <span className={ui.eyebrow} style={{ color: 'var(--accion)' }}>
-            Solo para vecinos
-          </span>
-          <h1 className={ui.h2} style={{ fontSize: 30 }}>
-            {negocio.nombre} vende solo dentro de su edificio.
-          </h1>
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: 'var(--muted)' }}>Si vives ahí, entra con tu cuenta para ver la vitrina.</p>
-          <Link to="/entrar" className={ui.bigBtn}>
-            Entrar
-          </Link>
-          <div style={{ alignSelf: 'stretch', marginTop: 8 }}>
-            <VistaDemo negocio={negocio} afuera />
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
-  )
-}
-
-function CompradorFields({ value, onChange, afuera }: { value: Comprador; onChange: (c: Comprador) => void; afuera: boolean }) {
+function CompradorFields({ value, onChange }: { value: Comprador; onChange: (c: Comprador) => void }) {
   return (
     <div className={s.buyer}>
       <label className={ui.field}>
@@ -140,20 +60,20 @@ function CompradorFields({ value, onChange, afuera }: { value: Comprador; onChan
           autoComplete="given-name"
         />
       </label>
-      {!afuera && (
-        <label className={ui.field}>
-          Depto
-          <input
-            className={ui.input}
-            value={value.depto}
-            onChange={(e) => onChange({ ...value, depto: e.target.value })}
-            placeholder="Ej: 504"
-            inputMode="numeric"
-          />
-        </label>
-      )}
+      <label className={ui.field}>
+        <span>
+          Depto <span className={ui.hint}>(opcional)</span>
+        </span>
+        <input
+          className={ui.input}
+          value={value.depto}
+          onChange={(e) => onChange({ ...value, depto: e.target.value })}
+          placeholder="Ej: 504"
+          inputMode="numeric"
+        />
+      </label>
       <span className={ui.hint} style={{ gridColumn: '1 / -1' }}>
-        {afuera ? 'Tu nombre va en el mensaje para que sepa quién eres.' : 'En la versión real esto sale de tu cuenta verificada.'}
+        Tu nombre y tu depto van solo en el mensaje de WhatsApp. No se guardan ni se publican.
       </span>
     </div>
   )
@@ -161,7 +81,7 @@ function CompradorFields({ value, onChange, afuera }: { value: Comprador; onChan
 
 /* ───────────────────────── Tienda (ventas) ───────────────────────── */
 
-function Tienda({ negocio, vecino, ofertas, afuera }: Props) {
+function Tienda({ negocio, vecino, ofertas }: Props) {
   const now = useNow()
   const [cart, setCart] = useStoredState<Record<string, number>>(`bv:carrito:${negocio.id}`, {})
   const [comprador, setComprador] = useStoredState<Comprador>('bv:comprador', { nombre: '', depto: '' })
@@ -185,8 +105,7 @@ function Tienda({ negocio, vecino, ofertas, afuera }: Props) {
   const count = lineas.reduce((n, l) => n + l.cantidad, 0)
   const total = lineas.reduce((n, l) => n + l.cantidad * l.precio, 0)
   const vendedor = vecino?.nombre ?? negocio.nombre
-  const verWhatsapp = !afuera || negocio.whatsappAfuera
-  const mensaje = mensajePedido(vendedor, afuera ? { nombre: comprador.nombre, depto: '', afuera: true } : comprador, lineas)
+  const mensaje = mensajePedido(vendedor, comprador, lineas)
   const hayNoDisponible = lineas.some((l) => !l.ok)
 
   // La barra flotante se esconde cuando ya estás mirando el pedido
@@ -243,8 +162,7 @@ function Tienda({ negocio, vecino, ofertas, afuera }: Props) {
       />
       <main className={`${ui.wrap} ${s.layout}`}>
         <div className={s.main}>
-          <VistaDemo negocio={negocio} afuera={afuera} />
-          <Fachada negocio={negocio} vecino={vecino} afuera={afuera} />
+          <Fachada negocio={negocio} vecino={vecino} />
 
           {promos.map((o) => {
             const e = estados.get(o.id)!
@@ -321,20 +239,14 @@ function Tienda({ negocio, vecino, ofertas, afuera }: Props) {
                 <span className={s.totalNum}>{clp(total)}</span>
               </div>
 
-              {verWhatsapp && (
-                <>
-                  <CompradorFields value={comprador} onChange={setComprador} afuera={afuera} />
+              <CompradorFields value={comprador} onChange={setComprador} />
 
-                  <div className={s.preview}>
-                    <span className={s.previewLabel}>Este es el mensaje que le llega a {vendedor}:</span>
-                    <div className={s.bubble}>{mensaje}</div>
-                  </div>
-                </>
-              )}
+              <div className={s.preview}>
+                <span className={s.previewLabel}>Este es el mensaje que le llega a {vendedor}:</span>
+                <div className={s.bubble}>{mensaje}</div>
+              </div>
 
-              {!verWhatsapp ? (
-                <ContactoAfuera negocio={negocio} />
-              ) : hayNoDisponible ? (
+              {hayNoDisponible ? (
                 <>
                   <p className={ui.hint}>Saca lo que ya no hay antes de enviar.</p>
                   <button type="button" className={ui.bigBtn} disabled>
@@ -346,11 +258,9 @@ function Tienda({ negocio, vecino, ofertas, afuera }: Props) {
                   <Icon name="whatsapp" /> {count ? 'Pedir por WhatsApp' : 'Escribir por WhatsApp'}
                 </a>
               )}
-              {verWhatsapp && (
-                <span className={ui.hint} style={{ textAlign: 'center' }}>
-                  El pago y la entrega los conversas directo con {afuera ? vendedor : 'tu vecino'}.
-                </span>
-              )}
+              <span className={ui.hint} style={{ textAlign: 'center' }}>
+                El pago y la entrega los conversas directo con {vendedor}.
+              </span>
               {count > 0 && (
                 <button type="button" className={s.vaciar} onClick={() => setCart({})}>
                   Vaciar pedido
@@ -386,7 +296,7 @@ function ocupado(seed: string): boolean {
   return h % 3 === 0
 }
 
-function Servicio({ negocio, vecino, ofertas, afuera }: Props) {
+function Servicio({ negocio, vecino, ofertas }: Props) {
   const now = useNow()
   const [comprador, setComprador] = useStoredState<Comprador>('bv:comprador', { nombre: '', depto: '' })
   const [servicioId, setServicioId] = useState(ofertas[0]?.id)
@@ -415,9 +325,7 @@ function Servicio({ negocio, vecino, ofertas, afuera }: Props) {
   const servicio = ofertas.find((o) => o.id === servicioId)
   const cuando = hora ? `${DIAS_LARGOS[dia.getDay()]} ${dia.getDate()} a las ${hora}` : ''
   const vendedor = vecino?.nombre ?? negocio.nombre
-  const verWhatsapp = !afuera || negocio.whatsappAfuera
-  const quien = afuera ? { nombre: comprador.nombre, depto: '', afuera: true } : comprador
-  const mensaje = servicio && hora ? mensajeReserva(vendedor, quien, `${servicio.nombre} (${precioTexto(servicio)})`, cuando) : ''
+  const mensaje = servicio && hora ? mensajeReserva(vendedor, comprador, `${servicio.nombre} (${precioTexto(servicio)})`, cuando) : ''
 
   return (
     <>
@@ -430,8 +338,7 @@ function Servicio({ negocio, vecino, ofertas, afuera }: Props) {
       />
       <main className={`${ui.wrap} ${s.layout}`}>
         <div className={s.main}>
-          <VistaDemo negocio={negocio} afuera={afuera} />
-          <Fachada negocio={negocio} vecino={vecino} afuera={afuera} />
+          <Fachada negocio={negocio} vecino={vecino} />
 
           <section className={ui.section}>
             <div className={ui.sectionHead}>
@@ -521,11 +428,9 @@ function Servicio({ negocio, vecino, ofertas, afuera }: Props) {
               </div>
               {slots.every((sl) => !sl.libre) && <p className={ui.hint}>Este día no quedan horas. Prueba otro.</p>}
 
-              {verWhatsapp && <CompradorFields value={comprador} onChange={setComprador} afuera={afuera} />}
+              <CompradorFields value={comprador} onChange={setComprador} />
 
-              {!verWhatsapp ? (
-                <ContactoAfuera negocio={negocio} />
-              ) : mensaje ? (
+              {mensaje ? (
                 <a className={ui.bigBtn} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
                   <Icon name="whatsapp" /> Reservar {DIAS_CORTOS[dia.getDay()]} {dia.getDate()}, {hora}
                 </a>
@@ -534,11 +439,9 @@ function Servicio({ negocio, vecino, ofertas, afuera }: Props) {
                   Elige una hora
                 </button>
               )}
-              {verWhatsapp && (
-                <span className={ui.hint} style={{ textAlign: 'center' }}>
-                  Se envía por WhatsApp para que {vendedor} confirme.
-                </span>
-              )}
+              <span className={ui.hint} style={{ textAlign: 'center' }}>
+                Se envía por WhatsApp para que {vendedor} confirme.
+              </span>
             </div>
           </section>
         </aside>
