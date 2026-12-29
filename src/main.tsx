@@ -13,6 +13,7 @@ import Panel from './pages/Panel'
 import Privacidad from './pages/Privacidad'
 import QuieroMiVitrina from './pages/QuieroMiVitrina'
 import Root from './Root'
+import Soporte from './pages/Soporte'
 import './styles/global.css'
 
 const router = createBrowserRouter([
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
       { path: '/vitrinear', element: <Vitrinear /> },
       { path: '/admin', element: <Admin /> },
       { path: '/privacidad', element: <Privacidad /> },
+      { path: '/soporte', element: <Soporte /> },
       { path: '/:slug', element: <NegocioPage /> },
       { path: '*', element: <NotFound /> },
     ],

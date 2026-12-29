@@ -5,7 +5,7 @@ import { Fachada } from '../components/Fachada'
 import { Icon } from '../components/Icon'
 import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
-import { getNegocioBySlug, listOfertas, miPerfil, vitrinaDeAfuera } from '../data/api'
+import { getNegocioBySlug, listOfertas, miPerfil, registrarPedidoWhatsapp, vitrinaDeAfuera, type Perfil } from '../data/api'
 import type { Negocio, Oferta, Vecino } from '../data/types'
 import { useData } from '../data/useData'
 import { clp, precioTexto } from '../lib/format'
@@ -20,14 +20,17 @@ import s from './Negocio.module.css'
 
 export default function NegocioPage() {
   const sesion = useSesion()
-  const [conPerfil, setConPerfil] = useState<boolean | undefined>(undefined)
+  const [perfil, setPerfil] = useState<Perfil | null | undefined>(undefined)
   useEffect(() => {
-    if (sesion) miPerfil().then((p) => setConPerfil(Boolean(p)), () => setConPerfil(false))
+    if (sesion) miPerfil().then(setPerfil, () => setPerfil(null))
   }, [sesion])
 
-  if (sesion === undefined || (sesion && conPerfil === undefined)) return <div className={ui.page} />
+  if (sesion === undefined || (sesion && perfil === undefined)) return <div className={ui.page} />
+  // Tu nombre ya puesto en el mensaje: el del perfil o, si no tiene, el primero de Google.
+  const nombreGoogle = ((sesion?.user.user_metadata?.full_name as string | undefined) ?? '').split(' ')[0]
+  const tuNombre = perfil?.nombre?.trim() || nombreGoogle
   // Sin perfil (o sin sesión) se ve solo esta vitrina, sin WhatsApp: es el link para compartir.
-  return <Puesto afuera={!sesion || !conPerfil} conSesion={Boolean(sesion)} />
+  return <Puesto afuera={!sesion || !perfil} conSesion={Boolean(sesion)} tuNombre={tuNombre} />
 }
 
 /** En el link de afuera, en vez del pedido: cómo pedir si vives en el edificio. */
@@ -54,7 +57,7 @@ function PanelAfuera({ conSesion, nombre }: { conSesion: boolean; nombre: string
   )
 }
 
-function Puesto({ afuera, conSesion }: { afuera: boolean; conSesion: boolean }) {
+function Puesto({ afuera, conSesion, tuNombre }: { afuera: boolean; conSesion: boolean; tuNombre: string }) {
   const { slug = '' } = useParams()
   const state = useData(async () => {
     if (afuera) {
@@ -71,7 +74,7 @@ function Puesto({ afuera, conSesion }: { afuera: boolean; conSesion: boolean }) 
   if (state.status === 'error' || !state.data) return <NotFound />
 
   const { negocio, vecino, ofertas } = state.data
-  const props = { negocio, vecino, ofertas, afuera, conSesion }
+  const props = { negocio, vecino, ofertas, afuera, conSesion, tuNombre }
   return (
     <div className={ui.page} data-theme={negocio.estilo}>
       {negocio.tipo === 'venta' ? <Tienda key={negocio.id} {...props} /> : <Servicio key={negocio.id} {...props} />}
@@ -86,6 +89,7 @@ interface Props {
   ofertas: Oferta[]
   afuera?: boolean
   conSesion?: boolean
+  tuNombre?: string
 }
 
 function CompradorFields({ value, onChange }: { value: Comprador; onChange: (c: Comprador) => void }) {
@@ -122,10 +126,14 @@ function CompradorFields({ value, onChange }: { value: Comprador; onChange: (c: 
 
 /* ───────────────────────── Tienda (ventas) ───────────────────────── */
 
-function Tienda({ negocio, vecino, ofertas, afuera = false, conSesion = false }: Props) {
+function Tienda({ negocio, vecino, ofertas, afuera = false, conSesion = false, tuNombre = '' }: Props) {
   const now = useNow()
   const [cart, setCart] = useStoredState<Record<string, number>>(`bv:carrito:${negocio.id}`, {})
   const [comprador, setComprador] = useStoredState<Comprador>('bv:comprador', { nombre: '', depto: '' })
+  useEffect(() => {
+    if (tuNombre && !comprador.nombre) setComprador({ ...comprador, nombre: tuNombre })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tuNombre])
 
   const estados = useMemo(() => new Map(ofertas.map((o) => [o.id, estadoVisible(o, now)])), [ofertas, now])
   const setQty = (id: string, q: number) =>
@@ -302,7 +310,15 @@ function Tienda({ negocio, vecino, ofertas, afuera = false, conSesion = false }:
                   </button>
                 </>
               ) : (
-                <a className={ui.bigBtn} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
+                <a
+                  className={ui.bigBtn}
+                  href={waLink(negocio.whatsapp, mensaje)}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() =>
+                    registrarPedidoWhatsapp(negocio.id, count ? lineas.map((l) => `${l.cantidad} × ${l.nombre}`).join(', ') : 'Te escribieron sin armar pedido')
+                  }
+                >
                   <Icon name="whatsapp" /> {count ? 'Pedir por WhatsApp' : 'Escribir por WhatsApp'}
                 </a>
               )}
@@ -385,9 +401,13 @@ const aMin = (hhmm: string) => {
 }
 const aHora = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
-function Servicio({ negocio, vecino, ofertas, afuera = false, conSesion = false }: Props) {
+function Servicio({ negocio, vecino, ofertas, afuera = false, conSesion = false, tuNombre = '' }: Props) {
   const now = useNow()
   const [comprador, setComprador] = useStoredState<Comprador>('bv:comprador', { nombre: '', depto: '' })
+  useEffect(() => {
+    if (tuNombre && !comprador.nombre) setComprador({ ...comprador, nombre: tuNombre })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tuNombre])
   const [servicioId, setServicioId] = useState(ofertas[0]?.id)
   const dias = useMemo(() => {
     const out: Date[] = []
@@ -538,7 +558,13 @@ function Servicio({ negocio, vecino, ofertas, afuera = false, conSesion = false 
               <CompradorFields value={comprador} onChange={setComprador} />
 
               {mensaje && dia ? (
-                <a className={ui.bigBtn} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
+                <a
+                  className={ui.bigBtn}
+                  href={waLink(negocio.whatsapp, mensaje)}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => registrarPedidoWhatsapp(negocio.id, `Reserva: ${servicio?.nombre ?? ''}, ${cuando}`)}
+                >
                   <Icon name="whatsapp" /> Reservar {DIAS_CORTOS[dia.getDay()]} {dia.getDate()}, {hora}
                 </a>
               ) : (

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Negocio, Vecino } from '../data/types'
 import s from './Fachada.module.css'
 import { Icon, type IconName } from './Icon'
-import { Toldo } from './Ilus'
+import { Ilus, Toldo } from './Ilus'
 
 const REDES: { key: keyof Negocio['redes']; icon: IconName; label: (v: string) => string; url: (v: string) => string }[] = [
   { key: 'instagram', icon: 'instagram', label: (v) => `@${v}`, url: (v) => `https://instagram.com/${v}` },
@@ -38,7 +38,7 @@ export function Fachada({ negocio, vecino, atencion }: { negocio: Negocio; vecin
       </div>
       <div className={s.letrero}>
         <span className={s.logo} aria-hidden="true">
-          {negocio.iniciales}
+          {negocio.icono ? <Ilus kind={negocio.icono} color="#fffdf8" /> : negocio.iniciales}
         </span>
         <div className={s.nombres}>
           <h1 className={s.nombre}>{negocio.nombre}</h1>

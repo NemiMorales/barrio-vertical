@@ -22,8 +22,13 @@ import {
   type Perfil,
   type PublicacionFila,
   type VitrinaFila,
+  pedidosDeMiVitrina,
+  type PedidoWhatsapp,
 } from '../data/api'
 import { CATEGORIAS } from '../data/estilos'
+import { ElegirIcono } from '../components/ElegirIcono'
+import { Ilus } from '../components/Ilus'
+import type { IlusKind } from '../data/types'
 import type { EstadoOferta, Estilo, Horario, PrecioTipo } from '../data/types'
 import { DIAS_CORTOS, describirHorario } from '../lib/horario'
 import { ElegirRol } from './Bienvenida'
@@ -59,6 +64,11 @@ export default function Panel() {
     miVitrina().then(setVitrina, () => setErrorCarga('No pudimos cargar tu vitrina. Prueba recargando la página.'))
   }, [sesion])
 
+  // La primera vez (sin perfil) se queda acá para los primeros pasos
+  useEffect(() => {
+    if (perfil === null) sessionStorage.removeItem('bv:recien-entro')
+  }, [perfil])
+
   async function cerrarTutorial() {
     if (!perfil) return
     setPerfil({ ...perfil, tutorial_visto: true })
@@ -69,6 +79,10 @@ export default function Panel() {
     }
   }
 
+  if (perfil && sessionStorage.getItem('bv:recien-entro')) {
+    sessionStorage.removeItem('bv:recien-entro')
+    return <Navigate to="/vitrinear" replace />
+  }
   if (perfil?.rol === 'comprador') return <Navigate to="/perfil" replace />
 
   return (
@@ -119,6 +133,7 @@ export default function Panel() {
                 {vitrina ? <Publicaciones vitrina={vitrina} carpeta={sesion.user.id} /> : <AyudaPrimeraVez />}
               </div>
             )}
+            {vitrina && <PasaronPorTuVitrina vitrinaId={vitrina.id} />}
           </>
         )}
         {sesion && perfil === undefined && !errorCarga && <p className={ui.hint}>Cargando…</p>}
@@ -172,6 +187,7 @@ function FormVitrina({
   const [categoria, setCategoria] = useState(vitrina?.categoria ?? '')
   const [dias, setDias] = useState<number[]>(vitrina?.dias ?? [1, 2, 3, 4, 5, 6])
   const [festivos, setFestivos] = useState(vitrina?.atiende_festivos ?? false)
+  const [icono, setIcono] = useState<IlusKind | null>((vitrina?.ilus as IlusKind | null) ?? null)
   const [guardando, setGuardando] = useState(false)
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
 
@@ -190,6 +206,7 @@ function FormVitrina({
           slug,
           tipo,
           estilo,
+          ilus: icono,
           categoria: vacio(categoria),
           eslogan: vacio(t('eslogan')),
           bajada: vacio(t('bajada')),
@@ -270,6 +287,12 @@ function FormVitrina({
           ))}
         </select>
       </label>
+      <div className={ui.field}>
+        <span>
+          Ícono de tu vitrina <span className={ui.hint}>(si no tienes logo; si no eliges, salen tus iniciales)</span>
+        </span>
+        <ElegirIcono valor={icono} onCambio={setIcono} ninguno="Iniciales" />
+      </div>
       <div className={ui.field}>
         Color de tu vitrina
         <Colores valor={estilo} onCambio={setEstilo} sugerido={CATEGORIAS.find((c) => c.id === categoria)?.estiloSugerido} />
@@ -473,6 +496,7 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
   const [promo, setPromo] = useState(false)
   const [cuando, setCuando] = useState<'siempre' | 'horario'>('siempre')
   const [franja, setFranja] = useState<Horario>({ dias: [1, 2, 3, 4, 5, 6], desde: '12:00', hasta: '19:00' })
+  const [icono, setIcono] = useState<IlusKind | null>(null)
 
   const recargar = () => misPublicaciones(vitrina.id).then(setLista, () => setError('No pudimos cargar tus publicaciones.'))
   useEffect(() => {
@@ -512,9 +536,11 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
         modo: cuando,
         horario: cuando === 'horario' ? { ...franja, dias: [...franja.dias].sort() } : null,
         publicar_desde: desde ? new Date(desde).toISOString() : null,
+        ilus: icono,
       })
       form.reset()
       setArchivo(null)
+      setIcono(null)
       setPromo(false)
       setCuando('siempre')
       await recargar()
@@ -552,7 +578,7 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
         <ul className={s.lista}>
           {lista.map((p) => (
             <li key={p.id} className={s.item}>
-              {p.foto ? <img src={fotoPublica(p.foto)} alt="" className={s.miniatura} /> : <span className={s.miniatura} aria-hidden="true" />}
+              {p.foto ? <img src={fotoPublica(p.foto)} alt="" className={s.miniatura} /> : <span className={s.miniatura} aria-hidden="true">{p.ilus && <Ilus kind={p.ilus as IlusKind} color="var(--accion)" />}</span>}
               <span className={s.itemTexto}>
                 <strong>{p.nombre}</strong>
                 <span className={ui.hint}>{p.precio != null ? (p.precio_tipo === 'desde' ? `Desde ${clp(p.precio)}` : clp(p.precio)) : 'A convenir'}</span>
@@ -689,6 +715,14 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
           </span>
         </label>
         <span className={ui.hint}>Al guardar, la foto se achica sola para la web.</span>
+        {!archivo && (
+          <div className={ui.field}>
+            <span>
+              Sin foto, ¿qué ícono le ponemos? <span className={ui.hint}>(opcional)</span>
+            </span>
+            <ElegirIcono valor={icono} onCambio={setIcono} ninguno="El de siempre" />
+          </div>
+        )}
         {error && (
           <p className={s.error} role="alert">
             {error}
@@ -698,6 +732,44 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
           {guardando ? 'Guardando…' : 'Guardar publicación'}
         </button>
       </form>
+    </section>
+  )
+}
+
+const haceCuanto = (iso: string) => {
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (min < 1) return 'recién'
+  if (min < 60) return `hace ${min} min`
+  const h = Math.round(min / 60)
+  if (h < 24) return `hace ${h} h`
+  return new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })
+}
+
+/** Cada vez que alguien aprieta «Pedir por WhatsApp» en tu vitrina. No se guarda quién fue. */
+function PasaronPorTuVitrina({ vitrinaId }: { vitrinaId: string }) {
+  const [lista, setLista] = useState<PedidoWhatsapp[] | null>(null)
+  useEffect(() => {
+    pedidosDeMiVitrina(vitrinaId).then(setLista, () => setLista([]))
+  }, [vitrinaId])
+  if (!lista) return null
+  return (
+    <section className={s.tarjeta} style={{ marginTop: 16 }}>
+      <h2 className={s.h2}>Pasaron por tu vitrina</h2>
+      <p className={ui.hint} style={{ margin: 0 }}>
+        Cada vez que alguien aprieta «Pedir por WhatsApp», aparece acá lo que eligió. No guardamos quién fue: eso lo ves en tu WhatsApp.
+      </p>
+      {lista.length === 0 ? (
+        <p className={ui.hint} style={{ margin: 0 }}>Todavía nadie ha pedido. Comparte tu link para que te encuentren.</p>
+      ) : (
+        <ul className={s.pasaron}>
+          {lista.map((p) => (
+            <li key={p.id}>
+              <span>{p.resumen}</span>
+              <span className={ui.hint}>{haceCuanto(p.creada_en)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

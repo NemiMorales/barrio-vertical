@@ -27,6 +27,8 @@ export default function Entrar() {
   async function entrar() {
     setYendo(true)
     setError('')
+    // Al volver de Google, quien ya tiene perfil entra a vitrinear (el panel es solo para la primera vez)
+    sessionStorage.setItem('bv:recien-entro', '1')
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/panel` },

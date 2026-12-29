@@ -73,6 +73,8 @@ export interface Negocio {
   /** Datos prácticos visibles en la fachada: retiro, pago, etc. */
   datos: string[]
   ilus: IlusKind
+  /** Ícono elegido en vez de logo: si no hay, el letrero muestra las iniciales. */
+  icono?: IlusKind | null
   estilo: Estilo
   visibilidad: Visibilidad
   whatsapp: string

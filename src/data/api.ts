@@ -49,6 +49,7 @@ export type VitrinaEditable = Pick<
   | 'atencion_nombre'
   | 'atencion_min'
   | 'atencion_nota'
+  | 'ilus'
 >
 
 export interface PublicacionFila {
@@ -88,10 +89,11 @@ export type NuevaPublicacion = Pick<
   | 'modo'
   | 'horario'
   | 'publicar_desde'
+  | 'ilus'
 >
 
 /** Slugs que la web usa para sus propias páginas. */
-export const SLUGS_RESERVADOS = ['panel', 'cuenta', 'perfil', 'vitrinear', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api']
+export const SLUGS_RESERVADOS = ['panel', 'cuenta', 'perfil', 'vitrinear', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api', 'soporte']
 
 const COLUMNAS_VITRINA =
   'id, owner_id, slug, nombre, tipo, categoria, eslogan, bajada, descripcion, datos, estilo, ilus, whatsapp, instagram, portada, visible, aprobada, dias, hora_desde, hora_hasta, atiende_festivos, atencion_nombre, atencion_min, atencion_nota'
@@ -120,6 +122,7 @@ export function aNegocio(v: VitrinaFila): Negocio {
     descripcion: v.descripcion ?? '',
     datos: v.datos ?? [],
     ilus: (v.ilus as IlusKind | null) ?? estiloInfo(v.estilo).ilus,
+    icono: (v.ilus as IlusKind | null) ?? null,
     estilo: v.estilo,
     visibilidad: 'publico',
     whatsapp: v.whatsapp ?? '',
@@ -479,4 +482,63 @@ export async function vitrinaDeAfuera(slug: string): Promise<{ negocio: Negocio;
   const fila = { ...d.vitrina, owner_id: '', whatsapp: '', visible: true, aprobada: true } as VitrinaFila
   const negocio = aNegocio(fila)
   return { negocio, ofertas: d.publicaciones.map((p) => aOferta(p, negocio.estilo)) }
+}
+
+/* ───────────── Soporte ───────────── */
+
+export type TipoSoporte = 'icono' | 'problema' | 'idea' | 'otro'
+
+/** Guarda el mensaje y le avisa por correo a la administración. */
+export async function enviarSoporte(tipo: TipoSoporte, mensaje: string): Promise<void> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('sin_sesion')
+  const r = await fetch('/api/soporte', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ tipo, mensaje }),
+  })
+  if (!r.ok) throw new Error('no_enviado')
+}
+
+export interface SoporteFila {
+  id: string
+  correo: string | null
+  tipo: TipoSoporte
+  mensaje: string
+  estado: 'nuevo' | 'resuelto'
+  creada_en: string
+}
+
+export async function listarSoporte(): Promise<SoporteFila[]> {
+  const { data, error } = await supabase.from('soporte').select('id, correo, tipo, mensaje, estado, creada_en').order('creada_en', { ascending: false }).limit(50)
+  falla(error)
+  return data as SoporteFila[]
+}
+
+export async function marcarSoporte(id: string, estado: 'nuevo' | 'resuelto'): Promise<void> {
+  const { error } = await supabase.from('soporte').update({ estado }).eq('id', id)
+  falla(error)
+}
+
+/* ───────────── Pedidos por WhatsApp (anónimos) ───────────── */
+
+/** Se llama al apretar «Pedir por WhatsApp». No guarda quién fue. Si falla, no importa: el WhatsApp igual se abre. */
+export function registrarPedidoWhatsapp(vitrinaId: string, resumen: string): void {
+  void supabase.rpc('registrar_pedido_whatsapp', { p_vitrina: vitrinaId, p_resumen: resumen }).then(
+    () => undefined,
+    () => undefined,
+  )
+}
+
+export interface PedidoWhatsapp {
+  id: string
+  resumen: string
+  creada_en: string
+}
+
+export async function pedidosDeMiVitrina(vitrinaId: string): Promise<PedidoWhatsapp[]> {
+  const { data, error } = await supabase.from('pedidos_whatsapp').select('id, resumen, creada_en').eq('vitrina_id', vitrinaId).order('creada_en', { ascending: false }).limit(20)
+  falla(error)
+  return data as PedidoWhatsapp[]
 }

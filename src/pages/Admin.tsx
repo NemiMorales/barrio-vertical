@@ -5,6 +5,9 @@ import { Cabecera } from '../components/Cabecera'
 import ui from '../components/ui.module.css'
 import {
   adminPlanes,
+  listarSoporte,
+  marcarSoporte,
+  type SoporteFila,
   autorizarSolicitud,
   listarSolicitudes,
   PLANES_INFO,
@@ -111,6 +114,7 @@ export default function Admin() {
                 )}
               </>
             )}
+            <MensajesSoporte />
             <Planes />
           </>
         )}
@@ -221,6 +225,54 @@ function Planes() {
           )
         })}
       </div>
+    </>
+  )
+}
+
+const TIPO_SOPORTE: Record<SoporteFila['tipo'], string> = { icono: 'Pedir un ícono', problema: 'Algo no funciona', idea: 'Una idea', otro: 'Otra cosa' }
+
+/** Lo que llega por «Ayuda y soporte». */
+function MensajesSoporte() {
+  const [lista, setLista] = useState<SoporteFila[] | null>(null)
+  const [verResueltos, setVerResueltos] = useState(false)
+  const cargar = () => listarSoporte().then(setLista, () => setLista([]))
+  useEffect(() => {
+    cargar()
+  }, [])
+  if (!lista) return null
+  const nuevos = lista.filter((m) => m.estado === 'nuevo')
+  const mostrar = verResueltos ? lista : nuevos
+  return (
+    <>
+      <h2 className={s.h2} style={{ marginTop: 24 }}>Soporte {nuevos.length > 0 && `(${nuevos.length} nuevos)`}</h2>
+      {mostrar.length === 0 && <p className={ui.hint}>No hay mensajes nuevos de soporte.</p>}
+      <div className={s.solicitudes}>
+        {mostrar.map((m) => (
+          <article key={m.id} className={s.tarjeta}>
+            <strong>{TIPO_SOPORTE[m.tipo]}</strong>
+            <span className={ui.hint}>
+              {m.correo ?? '—'} · {fechaCorta(m.creada_en)}
+            </span>
+            <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{m.mensaje}</p>
+            <button
+              type="button"
+              className={ui.bigBtnOutline}
+              style={{ alignSelf: 'flex-start' }}
+              onClick={async () => {
+                await marcarSoporte(m.id, m.estado === 'nuevo' ? 'resuelto' : 'nuevo').catch(() => undefined)
+                cargar()
+              }}
+            >
+              {m.estado === 'nuevo' ? 'Marcar resuelto' : 'Volver a nuevo'}
+            </button>
+          </article>
+        ))}
+      </div>
+      {lista.length > nuevos.length && (
+        <button type="button" className={s.textoBtn} onClick={() => setVerResueltos(!verResueltos)} style={{ alignSelf: 'flex-start' }}>
+          {verResueltos ? 'Ocultar los resueltos' : `Ver los resueltos (${lista.length - nuevos.length})`}
+        </button>
+      )}
     </>
   )
 }

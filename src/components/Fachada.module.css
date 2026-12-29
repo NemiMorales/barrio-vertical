@@ -37,6 +37,8 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 18px;
+  padding: 4px;
+  box-sizing: border-box;
 }
 
 .nombres {
