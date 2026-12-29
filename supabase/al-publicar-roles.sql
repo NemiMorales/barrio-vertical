@@ -30,4 +30,4 @@ create policy "Con perfil: aprobadas o las propias" on public.publicaciones for 
 -- 3. /perfil pasa a ser una ruta de la página.
 alter table public.vitrinas drop constraint vitrinas_slug_reservado;
 alter table public.vitrinas add constraint vitrinas_slug_reservado
-  check (slug <> all (array['panel','cuenta','perfil','entrar','privacidad','quiero-mi-vitrina','como-vender','admin','api']));
+  check (slug <> all (array['panel','cuenta','perfil','vitrinear','entrar','privacidad','quiero-mi-vitrina','como-vender','admin','api']));

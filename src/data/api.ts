@@ -91,7 +91,7 @@ export type NuevaPublicacion = Pick<
 >
 
 /** Slugs que la web usa para sus propias páginas. */
-export const SLUGS_RESERVADOS = ['panel', 'cuenta', 'perfil', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api']
+export const SLUGS_RESERVADOS = ['panel', 'cuenta', 'perfil', 'vitrinear', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api']
 
 const COLUMNAS_VITRINA =
   'id, owner_id, slug, nombre, tipo, categoria, eslogan, bajada, descripcion, datos, estilo, ilus, whatsapp, instagram, portada, visible, aprobada, dias, hora_desde, hora_hasta, atiende_festivos, atencion_nombre, atencion_min, atencion_nota'

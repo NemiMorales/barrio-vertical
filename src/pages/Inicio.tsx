@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { Footer } from '../components/Bits'
 import { Icon, type IconName } from '../components/Icon'
-import { Edificio, Ilus, Tira } from '../components/Ilus'
+import { Edificio } from '../components/Ilus'
+import { ListaPuestos } from '../components/ListaPuestos'
 import ui from '../components/ui.module.css'
-import { listVitrinasPublicas, miPerfil } from '../data/api'
-import { estiloInfo } from '../data/estilos'
-import type { Negocio } from '../data/types'
-import { useData } from '../data/useData'
 import { useSesion } from '../lib/supabase'
 import s from './Inicio.module.css'
 
@@ -51,20 +47,6 @@ const PASOS = [
   { titulo: 'Compartes tu link', texto: 'En el grupo del edificio y en tus redes. Los pedidos te llegan por WhatsApp.' },
 ]
 
-type Filtro = 'comida' | 'compras' | 'servicios'
-
-const FILTROS: { id: Filtro; label: string; icono: IconName }[] = [
-  { id: 'comida', label: 'Comida', icono: 'pot' },
-  { id: 'compras', label: 'Compras', icono: 'basket' },
-  { id: 'servicios', label: 'Servicios', icono: 'wrench' },
-]
-
-const pasaFiltro = (n: Negocio, f: Filtro | null) =>
-  !f ||
-  (f === 'comida' && n.categoriaId === 'comida') ||
-  (f === 'compras' && n.tipo === 'venta' && n.categoriaId !== 'comida') ||
-  (f === 'servicios' && n.tipo === 'servicio')
-
 const PLANES = [
   { nombre: 'Mensual', precio: '$2.500', nota: 'al mes' },
   { nombre: 'Semestral', precio: '$13.500', nota: 'cada 6 meses, 10% menos' },
@@ -73,18 +55,6 @@ const PLANES = [
 
 export default function Inicio() {
   const sesion = useSesion()
-  const [gustos, setGustos] = useState<string[]>([])
-  useEffect(() => {
-    if (sesion) miPerfil().then((p) => setGustos(p?.gustos ?? []), () => setGustos([]))
-  }, [sesion])
-  const vitrinas = useData(() => listVitrinasPublicas(), [sesion?.user.id])
-  const [filtro, setFiltro] = useState<Filtro | null>(null)
-  // Lo que le gusta a cada comprador aparece primero
-  const todas = (vitrinas.status === 'ok' ? vitrinas.data : [])
-    .slice()
-    .sort((a, b) => Number(gustos.includes(b.categoriaId)) - Number(gustos.includes(a.categoriaId)))
-  const lista = todas.filter((n) => pasaFiltro(n, filtro))
-
   return (
     <div className={ui.page} data-theme="plataforma">
       <Cabecera conMenu />
@@ -147,49 +117,14 @@ export default function Inicio() {
                 <h2 className={s.h2Claro}>Entra para ver los puestos del edificio</h2>
                 <p className={s.precioSub}>Para vitrinear entras con Google y el código de tu edificio. Así solo los vecinos ven los puestos.</p>
               </div>
-              <Link to="/entrar" className={s.precioBtn}>
+              <Link to="/vitrinear" className={s.precioBtn}>
                 Quiero vitrinear
               </Link>
             </div>
           </section>
         )}
 
-        {todas.length > 0 && (
-          <section id="vitrinas" className={s.seccion}>
-            <h2 className={s.h2}>Conoce a tus vecinos</h2>
-            <div className={s.filtros} role="group" aria-label="Filtrar vitrinas">
-              {FILTROS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={s.filtro}
-                  aria-pressed={filtro === f.id}
-                  onClick={() => setFiltro(filtro === f.id ? null : f.id)}
-                >
-                  <Icon name={f.icono} size={20} /> {f.label}
-                </button>
-              ))}
-            </div>
-            {lista.length === 0 && <p className={s.texto}>No hay vitrinas en esta categoría todavía.</p>}
-            <div className={s.puestos}>
-              {lista.map((n) => {
-                const e = estiloInfo(n.estilo)
-                return (
-                  <Link key={n.id} to={`/${n.slug}`} className={s.puesto} data-theme={n.estilo} style={{ background: e.fondo }}>
-                    <span className={s.puestoTira}>
-                      <Tira />
-                    </span>
-                    <span className={s.puestoArte} style={{ background: e.suave }}>
-                      <Ilus kind={n.ilus} />
-                    </span>
-                    <strong className={s.puestoNombre}>{n.nombre}</strong>
-                    <span className={s.texto}>{n.bajada}</span>
-                  </Link>
-                )
-              })}
-            </div>
-          </section>
-        )}
+        <ListaPuestos titulo="Conoce a tus vecinos" />
 
         <section className={s.seccion}>
           <div className={s.precio}>
@@ -224,8 +159,8 @@ export default function Inicio() {
               </p>
             </details>
             <details className={s.pregunta}>
-              <summary>¿Necesito cuenta para comprar?</summary>
-              <p>No. Solo entran con Google quienes tienen una vitrina. Para comprar basta con abrir la página y pedir por WhatsApp.</p>
+              <summary>¿Necesito cuenta para vitrinear?</summary>
+              <p>Sí. Entras con Google y el código de tu edificio, así solo los vecinos ven los puestos. Si tienes un puesto, también puedes vitrinear con la misma cuenta.</p>
             </details>
             <details className={s.pregunta}>
               <summary>¿Cualquiera puede crear una vitrina?</summary>

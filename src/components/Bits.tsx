@@ -51,7 +51,7 @@ export function Footer() {
           <div className={ui.footerCols}>
             <div className={ui.footerCol}>
               <h2>Explora</h2>
-              <Link to="/">Puestos del edificio</Link>
+              <Link to="/vitrinear">Vitrinear</Link>
               <Link to="/#como-funciona">Cómo funciona</Link>
               <Link to="/quiero-mi-vitrina">Quiero mi vitrina</Link>
             </div>

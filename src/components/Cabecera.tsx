@@ -29,26 +29,38 @@ export function Cabecera({ conMenu = false, aqui }: { conMenu?: boolean; aqui?: 
             <span className={s.aquiPunto} aria-hidden="true" />
             {aqui}
           </span>
-          {sesion && (
-            <Link to="/" className={s.entrar}>
-              Ver puestos
-            </Link>
-          )}
+          {sesion &&
+            (aqui === 'Vitrineando' ? (
+              <Link to="/panel" className={s.entrar}>
+                Mi espacio
+              </Link>
+            ) : (
+              <Link to="/vitrinear" className={s.entrar}>
+                Vitrinear
+              </Link>
+            ))}
         </div>
       ) : (
         <div className={s.botones}>
           {sesion ? (
-            <Link to="/panel" className={s.entrar}>
-              Mi espacio
-            </Link>
+            <>
+              <Link to="/vitrinear" className={s.entrar}>
+                Vitrinear
+              </Link>
+              <Link to="/panel" className={s.quiero}>
+                Mi espacio
+              </Link>
+            </>
           ) : (
-            <Link to="/entrar" className={s.entrar}>
-              Quiero vitrinear
-            </Link>
+            <>
+              <Link to="/vitrinear" className={s.entrar}>
+                Quiero vitrinear
+              </Link>
+              <Link to="/quiero-mi-vitrina" className={s.quiero}>
+                Quiero mi vitrina
+              </Link>
+            </>
           )}
-          <Link to="/quiero-mi-vitrina" className={s.quiero}>
-            Quiero mi vitrina
-          </Link>
         </div>
       )}
     </header>
