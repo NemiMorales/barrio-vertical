@@ -71,7 +71,7 @@ export function Footer() {
             </a>
           </span>
           <span className={ui.mano}>
-            hecho en modo caos, con mucho café <Icon name="heart" size={17} strokeWidth={2.2} />
+            hecho en modo caos, con mucho café <Icon name="heart" size={21} strokeWidth={2} />
           </span>
         </div>
       </div>
