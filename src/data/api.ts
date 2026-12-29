@@ -467,3 +467,16 @@ export async function registrarPago(vitrinaId: string): Promise<string> {
   falla(error)
   return data as string
 }
+
+/* ───────────── Link de afuera ───────────── */
+
+/** Una sola vitrina por su link, para quien no tiene sesión. Viene sin WhatsApp ni dueña. */
+export async function vitrinaDeAfuera(slug: string): Promise<{ negocio: Negocio; ofertas: Oferta[] } | null> {
+  const { data, error } = await supabase.rpc('vitrina_de_afuera', { p_slug: slug.toLowerCase() })
+  falla(error)
+  if (!data) return null
+  const d = data as { vitrina: Partial<VitrinaFila>; publicaciones: PublicacionFila[] }
+  const fila = { ...d.vitrina, owner_id: '', whatsapp: '', visible: true, aprobada: true } as VitrinaFila
+  const negocio = aNegocio(fila)
+  return { negocio, ofertas: d.publicaciones.map((p) => aOferta(p, negocio.estilo)) }
+}

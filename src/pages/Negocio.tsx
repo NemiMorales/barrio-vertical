@@ -5,7 +5,7 @@ import { Fachada } from '../components/Fachada'
 import { Icon } from '../components/Icon'
 import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
-import { getNegocioBySlug, listOfertas, miPerfil } from '../data/api'
+import { getNegocioBySlug, listOfertas, miPerfil, vitrinaDeAfuera } from '../data/api'
 import type { Negocio, Oferta, Vecino } from '../data/types'
 import { useData } from '../data/useData'
 import { clp, precioTexto } from '../lib/format'
@@ -26,52 +26,55 @@ export default function NegocioPage() {
   }, [sesion])
 
   if (sesion === undefined || (sesion && conPerfil === undefined)) return <div className={ui.page} />
-  if (!sesion || !conPerfil) return <Puerta conSesion={Boolean(sesion)} />
-  return <Puesto />
+  // Sin perfil (o sin sesión) se ve solo esta vitrina, sin WhatsApp: es el link para compartir.
+  return <Puesto afuera={!sesion || !conPerfil} conSesion={Boolean(sesion)} />
 }
 
-/** Para comprar hay que entrar con Google y tener perfil (código del edificio). */
-function Puerta({ conSesion }: { conSesion: boolean }) {
+/** En el link de afuera, en vez del pedido: cómo pedir si vives en el edificio. */
+function PanelAfuera({ conSesion, nombre }: { conSesion: boolean; nombre: string }) {
   return (
-    <div className={ui.page} data-theme="plataforma">
-      <main className={ui.wrap} style={{ padding: '48px 0', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 560 }}>
-        <h1 className={ui.h2} style={{ fontSize: 34 }}>
-          {conSesion ? 'Te falta un paso para comprar' : 'Entra para ver esta vitrina'}
-        </h1>
-        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5 }}>
-          {conSesion
-            ? 'Cuéntanos si vienes a comprar y escribe el código de tu edificio.'
-            : 'Las vitrinas de Barrio Vertical son para los vecinos del edificio. Entra con Google y el código de tu edificio.'}
-        </p>
-        <Link to={conSesion ? '/perfil' : '/entrar'} className={ui.bigBtn} style={{ alignSelf: 'flex-start' }}>
-          {conSesion ? 'Completar mi perfil' : 'Entrar'}
-        </Link>
-      </main>
-      <Footer />
-    </div>
+    <aside className={s.aside} aria-label="Cómo pedir">
+      <section id="pedir" className={s.panel}>
+        <span className={s.panelTira}>
+          <Tira />
+        </span>
+        <div className={s.panelBody}>
+          <h2 className={ui.h2}>¿Vives en el edificio?</h2>
+          <p style={{ margin: 0, lineHeight: 1.5 }}>
+            {conSesion
+              ? `Completa tu perfil con el código de tu edificio y podrás pedirle a ${nombre} y vitrinear las demás vitrinas.`
+              : `Entra con Google y el código de tu edificio para pedirle a ${nombre} y vitrinear las demás vitrinas.`}
+          </p>
+          <Link to={conSesion ? '/perfil' : '/entrar'} className={ui.bigBtn}>
+            {conSesion ? 'Completar mi perfil' : 'Entrar para pedir'}
+          </Link>
+        </div>
+      </section>
+    </aside>
   )
 }
 
-function Puesto() {
+function Puesto({ afuera, conSesion }: { afuera: boolean; conSesion: boolean }) {
   const { slug = '' } = useParams()
   const state = useData(async () => {
+    if (afuera) {
+      const r = await vitrinaDeAfuera(slug)
+      return r ? { ...r, vecino: undefined as Vecino | undefined } : null
+    }
     const negocio = await getNegocioBySlug(slug)
     if (!negocio) return null
     const ofertas = await listOfertas(negocio)
     return { negocio, vecino: undefined as Vecino | undefined, ofertas }
-  }, [slug])
+  }, [slug, afuera])
 
   if (state.status === 'loading') return <div className={ui.page} />
   if (state.status === 'error' || !state.data) return <NotFound />
 
   const { negocio, vecino, ofertas } = state.data
+  const props = { negocio, vecino, ofertas, afuera, conSesion }
   return (
     <div className={ui.page} data-theme={negocio.estilo}>
-      {negocio.tipo === 'venta' ? (
-        <Tienda key={negocio.id} negocio={negocio} vecino={vecino} ofertas={ofertas} />
-      ) : (
-        <Servicio key={negocio.id} negocio={negocio} vecino={vecino} ofertas={ofertas} />
-      )}
+      {negocio.tipo === 'venta' ? <Tienda key={negocio.id} {...props} /> : <Servicio key={negocio.id} {...props} />}
       <Footer />
     </div>
   )
@@ -81,6 +84,8 @@ interface Props {
   negocio: Negocio
   vecino?: Vecino
   ofertas: Oferta[]
+  afuera?: boolean
+  conSesion?: boolean
 }
 
 function CompradorFields({ value, onChange }: { value: Comprador; onChange: (c: Comprador) => void }) {
@@ -117,7 +122,7 @@ function CompradorFields({ value, onChange }: { value: Comprador; onChange: (c: 
 
 /* ───────────────────────── Tienda (ventas) ───────────────────────── */
 
-function Tienda({ negocio, vecino, ofertas }: Props) {
+function Tienda({ negocio, vecino, ofertas, afuera = false, conSesion = false }: Props) {
   const now = useNow()
   const [cart, setCart] = useStoredState<Record<string, number>>(`bv:carrito:${negocio.id}`, {})
   const [comprador, setComprador] = useStoredState<Comprador>('bv:comprador', { nombre: '', depto: '' })
@@ -167,12 +172,12 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
           <span className={s.filaPrecio}>{precioTexto(o)}</span>
           <Disponibilidad estado={e} />
         </div>
-        {e.puedePedir && q === 0 && (
+        {!afuera && e.puedePedir && q === 0 && (
           <button type="button" className={ui.addBtn} onClick={() => setQty(o.id, 1)} aria-label={`Agregar ${o.nombre} al pedido`}>
             <Icon name="plus" size={18} strokeWidth={2.4} /> Agregar
           </button>
         )}
-        {e.puedePedir && q > 0 && (
+        {!afuera && e.puedePedir && q > 0 && (
           <span className={s.stepper}>
             <button type="button" onClick={() => setQty(o.id, q - 1)} aria-label={`Quitar uno de ${o.nombre}`}>
               <Icon name="minus" />
@@ -191,9 +196,11 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
     <>
       <TopBar
         right={
-          <a href="#pedido" className={ui.softBtn}>
-            <Icon name="bag" size={18} /> Tu pedido {count > 0 && <span className={ui.badge}>{count}</span>}
-          </a>
+          afuera ? undefined : (
+            <a href="#pedido" className={ui.softBtn}>
+              <Icon name="bag" size={18} /> Tu pedido {count > 0 && <span className={ui.badge}>{count}</span>}
+            </a>
+          )
         }
       />
       <main className={`${ui.wrap} ${s.layout}`}>
@@ -209,7 +216,7 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
                   <span className={s.promoNombre}>{o.nombre}</span>
                   {o.precio != null && <span className={s.promoPrecio}>{clp(o.precio)}</span>}
                 </div>
-                {e.puedePedir ? (
+                {afuera ? null : e.puedePedir ? (
                   <button
                     type="button"
                     className={s.promoBtn}
@@ -247,6 +254,9 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
 
         </div>
 
+        {afuera ? (
+          <PanelAfuera conSesion={conSesion} nombre={negocio.nombre} />
+        ) : (
         <aside className={s.aside} aria-label="Tu pedido">
           <section id="pedido" className={s.panel}>
             <span className={s.panelTira}>
@@ -307,9 +317,10 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
             </div>
           </section>
         </aside>
+        )}
       </main>
 
-      {count > 0 && !pedidoVisible && (
+      {!afuera && count > 0 && !pedidoVisible && (
         <div className={s.cartBar}>
           <a href="#pedido" className={s.cartBarInner}>
             <span>
@@ -374,7 +385,7 @@ const aMin = (hhmm: string) => {
 }
 const aHora = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
-function Servicio({ negocio, vecino, ofertas }: Props) {
+function Servicio({ negocio, vecino, ofertas, afuera = false, conSesion = false }: Props) {
   const now = useNow()
   const [comprador, setComprador] = useStoredState<Comprador>('bv:comprador', { nombre: '', depto: '' })
   const [servicioId, setServicioId] = useState(ofertas[0]?.id)
@@ -418,9 +429,11 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
     <>
       <TopBar
         right={
-          <a href="#agenda" className={ui.softBtn}>
-            <Icon name="calendar" size={18} /> Agendar
-          </a>
+          afuera ? undefined : (
+            <a href="#agenda" className={ui.softBtn}>
+              <Icon name="calendar" size={18} /> Agendar
+            </a>
+          )
         }
       />
       <main className={`${ui.wrap} ${s.layout}`}>
@@ -433,7 +446,7 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
           <section className={ui.section}>
             <div className={ui.sectionHead}>
               <h2 className={ui.h2}>Servicios</h2>
-              <span className={ui.meta}>elige uno para agendar</span>
+              {!afuera && <span className={ui.meta}>elige uno para agendar</span>}
             </div>
             <div role="radiogroup" aria-label="Elige un servicio" className={s.filas}>
               {ofertas.map((o) => (
@@ -461,6 +474,9 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
           )}
         </div>
 
+        {afuera ? (
+          <PanelAfuera conSesion={conSesion} nombre={negocio.nombre} />
+        ) : (
         <aside className={s.aside} aria-label="Agenda">
           <section id="agenda" className={s.panel}>
             <span className={s.panelTira}>
@@ -538,6 +554,7 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
             </div>
           </section>
         </aside>
+        )}
       </main>
     </>
   )
