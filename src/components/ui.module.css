@@ -252,66 +252,6 @@
   border-top: 1px solid var(--line);
 }
 
-.sol {
-  position: absolute;
-  top: 34px;
-  right: 9%;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 14px rgba(242, 196, 90, 0.22), 0 0 0 32px rgba(242, 196, 90, 0.1);
-}
-
-.nube {
-  position: absolute;
-  height: 22px;
-  border-radius: 999px;
-  background: #fffdf9;
-  opacity: 0.9;
-}
-
-.nube::before {
-  content: '';
-  position: absolute;
-  left: 22%;
-  bottom: 8px;
-  width: 46%;
-  height: 26px;
-  border-radius: 999px;
-  background: inherit;
-}
-
-.nube1 {
-  top: 48px;
-  left: 38%;
-  width: 96px;
-  animation: flota 26s ease-in-out infinite;
-}
-
-.nube2 {
-  top: 96px;
-  right: 22%;
-  width: 70px;
-  animation: flota 32s ease-in-out -8s infinite;
-}
-
-@keyframes flota {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(28px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nube {
-    animation: none;
-  }
-}
-
 .footerInner {
   position: relative;
   z-index: 1;
@@ -384,8 +324,8 @@
 .calle {
   display: block;
   width: 100%;
-  height: 150px;
-  margin-top: 8px;
+  height: 210px;
+  margin-top: -24px;
 }
 
 .vereda {

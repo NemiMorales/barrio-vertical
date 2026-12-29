@@ -34,16 +34,30 @@ const CALLE: [number, number, string, string][] = [
   [145, 104, '#f3e9d8', '#b4553b'],
 ]
 
+const ALTO = 210
+
+/** Cielo de día y calle de vitrinas. Se repite dos veces para llenar pantallas anchas sin deformarse. */
 function Calle() {
   let x = 0
+  const tramos = [...CALLE, ...CALLE.slice().reverse()]
   return (
-    <svg className={ui.calle} viewBox="0 0 1180 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      {CALLE.map(([w, h, pared, toldo], i) => {
+    <svg className={ui.calle} viewBox={`0 0 2360 ${ALTO}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="1310" cy="46" r="40" fill="#f2c45a" opacity=".18" />
+      <circle cx="1310" cy="46" r="28" fill="#f2c45a" opacity=".3" />
+      <circle cx="1310" cy="46" r="20" fill="#f2c45a" />
+      <g fill="#fffdf9" opacity=".9">
+        <rect x="1040" y="40" width="80" height="18" rx="9" />
+        <rect x="1060" y="30" width="38" height="20" rx="10" />
+        <rect x="1520" y="62" width="64" height="15" rx="7.5" />
+        <rect x="1536" y="54" width="30" height="16" rx="8" />
+      </g>
+      {tramos.map(([w, h, pared, toldo], i) => {
         const x0 = x + 6
         const ancho = w - 12
         x += w
-        const y = 150 - h
+        const y = ALTO - h
         const pisos = Math.floor((h - 52) / 30)
+        const suelo = ALTO
         return (
           <g key={i}>
             <rect x={x0} y={y} width={ancho} height={h} rx="4" fill={pared} />
@@ -61,17 +75,16 @@ function Calle() {
                 />
               )),
             )}
-            {/* vitrina con toldo en la planta baja */}
-            <path d={`M${x0 - 4} ${150 - 44} H${x0 + ancho + 4} L${x0 + ancho - 4} ${150 - 30} H${x0 + 4} Z`} fill={toldo} />
+            <path d={`M${x0 - 4} ${suelo - 44} H${x0 + ancho + 4} L${x0 + ancho - 4} ${suelo - 30} H${x0 + 4} Z`} fill={toldo} />
             {Array.from({ length: 5 }, (_, k) => (
               <path
                 key={k}
-                d={`M${x0 + 4 + (k * (ancho - 8)) / 5} ${150 - 30} a${(ancho - 8) / 10} 4 0 0 0 ${(ancho - 8) / 5} 0`}
+                d={`M${x0 + 4 + (k * (ancho - 8)) / 5} ${suelo - 30} a${(ancho - 8) / 10} 4 0 0 0 ${(ancho - 8) / 5} 0`}
                 fill={toldo}
               />
             ))}
-            <rect x={x0 + 10} y={150 - 24} width={ancho - 20} height="24" rx="2" fill="#fffdf9" opacity=".9" />
-            <rect x={x0 + 18} y={150 - 16} width={ancho * 0.25} height="10" rx="2" fill={toldo} opacity=".35" />
+            <rect x={x0 + 10} y={suelo - 24} width={ancho - 20} height="24" rx="2" fill="#fffdf9" opacity=".9" />
+            <rect x={x0 + 18} y={suelo - 16} width={ancho * 0.25} height="10" rx="2" fill={toldo} opacity=".35" />
           </g>
         )
       })}
@@ -83,9 +96,6 @@ export function Footer() {
   const sesion = useSesion()
   return (
     <footer className={ui.footer}>
-      <span className={ui.sol} aria-hidden="true" />
-      <span className={`${ui.nube} ${ui.nube1}`} aria-hidden="true" />
-      <span className={`${ui.nube} ${ui.nube2}`} aria-hidden="true" />
       <div className={ui.footerInner}>
         <div className={ui.footerTop}>
           <div className={ui.footerMarca}>
