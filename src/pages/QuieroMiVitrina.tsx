@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon'
 import ui from '../components/ui.module.css'
 import { enviarSolicitud, subirFoto } from '../data/api'
 import { comprimirFoto, peso, type FotoLista } from '../lib/comprimir'
+import { useSesion } from '../lib/supabase'
 import s from './Formulario.module.css'
 
 interface Elegida {
@@ -16,6 +17,7 @@ interface Elegida {
 }
 
 export default function QuieroMiVitrina() {
+  const sesion = useSesion()
   const [tipo, setTipo] = useState<'venta' | 'servicio'>('venta')
   const [foto, setFoto] = useState<Elegida | null>(null)
   const [lista, setLista] = useState<(FotoLista & { url: string }) | null>(null)
@@ -138,8 +140,8 @@ export default function QuieroMiVitrina() {
                 </div>
                 <label className={ui.field}>
                   Tu correo de Gmail
-                  <input className={ui.input} name="email" type="email" autoComplete="email" placeholder="tunombre@gmail.com" required />
-                  <span className={ui.hint}>Es el correo con el que entrarás a tu panel. Solo entran los correos que autorizamos.</span>
+                  <input className={ui.input} name="email" type="email" autoComplete="email" placeholder="tunombre@gmail.com" defaultValue={sesion?.user.email ?? ''} key={sesion?.user.email ?? 'sin-sesion'} required />
+                  <span className={ui.hint}>Usa el mismo Gmail con el que entras a Barrio Vertical: ese es el que se autoriza para tener vitrina.</span>
                 </label>
                 <p className={ui.hint} style={{ margin: 0, fontSize: 15 }}>
                   En tu vitrina solo se verá tu WhatsApp para pedidos. Tu depto y tu correo nunca aparecen.

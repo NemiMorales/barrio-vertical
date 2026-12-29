@@ -24,10 +24,12 @@ export default function MiPerfil() {
     })
 
   useEffect(() => {
-    if (!sesion) return
-    cargar()
-    listVitrinasPublicas().then(setPuestos, () => setPuestos([]))
+    if (sesion) cargar()
   }, [sesion])
+  // Las vitrinas solo se ven con perfil: se cargan apenas existe, sin tener que volver a entrar
+  useEffect(() => {
+    if (perfil?.id) listVitrinasPublicas().then(setPuestos, () => setPuestos([]))
+  }, [perfil?.id])
 
   if (sesion === null) return <Navigate to="/entrar" replace />
   if (sesion === undefined || perfil === undefined) return <Marco><p className={ui.hint}>Cargando…</p></Marco>

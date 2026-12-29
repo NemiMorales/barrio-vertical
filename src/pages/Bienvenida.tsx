@@ -58,7 +58,11 @@ export function ElegirRol({ userId, onListo }: { userId: string; onListo: () => 
         (noAutorizado ? (
           <p className={s.error} role="alert">
             Tu correo todavía no está autorizado para tener vitrina. <Link to="/quiero-mi-vitrina" className={s.link}>Pide tu vitrina aquí</Link> y te
-            avisamos cuando esté listo.
+            avisamos cuando esté lista. Si ya te aceptaron,{' '}
+            <button type="button" className={s.textoBtn} onClick={soyVendedor} disabled={ocupado}>
+              {ocupado ? 'revisando…' : 'revisa de nuevo'}
+            </button>
+            .
           </p>
         ) : (
           <button type="button" className={ui.bigBtn} onClick={soyVendedor} disabled={ocupado} style={{ alignSelf: 'flex-start' }}>
