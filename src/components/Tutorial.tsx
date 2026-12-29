@@ -72,8 +72,8 @@ const MINIS: ReactNode[] = [
 
 const PASOS = [
   {
-    titulo: 'Arma tu puesto',
-    texto: 'Ponle nombre, elige el color según lo que ofreces y deja tu WhatsApp. Es lo que verán tus vecinos al pasar por tu puesto.',
+    titulo: 'Arma tu vitrina',
+    texto: 'Ponle nombre, elige el color según lo que ofreces y deja tu WhatsApp. Es lo que verán tus vecinos al pasar por tu vitrina.',
   },
   {
     titulo: 'Cuenta cuándo atiendes',
@@ -85,7 +85,7 @@ const PASOS = [
   },
   {
     titulo: 'Recibe pedidos por WhatsApp',
-    texto: 'Apenas guardas, tu puesto queda a la vista. Los vecinos arman su pedido o eligen una hora y te escriben directo a tu WhatsApp.',
+    texto: 'Apenas guardas, tu vitrina queda a la vista. Los vecinos arman su pedido o eligen una hora y te escriben directo a tu WhatsApp.',
   },
 ]
 

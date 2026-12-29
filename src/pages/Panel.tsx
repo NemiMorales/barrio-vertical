@@ -53,7 +53,7 @@ export default function Panel() {
   useEffect(() => {
     if (!sesion) return
     cargarPerfil()
-    miVitrina().then(setVitrina, () => setErrorCarga('No pudimos cargar tu puesto. Prueba recargando la página.'))
+    miVitrina().then(setVitrina, () => setErrorCarga('No pudimos cargar tu vitrina. Prueba recargando la página.'))
   }, [sesion])
 
   async function cerrarTutorial() {
@@ -70,7 +70,7 @@ export default function Panel() {
 
   return (
     <div className={ui.page} data-theme="plataforma">
-      <Cabecera aqui={sesion && perfil === null ? 'Primeros pasos' : 'Configurando tu puesto'} />
+      <Cabecera aqui={sesion && perfil === null ? 'Primeros pasos' : 'Configurando tu vitrina'} />
       <main className={`${ui.wrap} ${s.main}`}>
         {sesion === undefined && <p className={ui.hint}>Cargando…</p>}
         {sesion === null && <SinSesion />}
@@ -80,7 +80,7 @@ export default function Panel() {
             {!perfil.tutorial_visto && <Tutorial onCerrar={cerrarTutorial} />}
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 16 }}>
               <h1 className={s.titulo} style={{ marginRight: 'auto' }}>
-                Tu puesto
+                Tu vitrina
               </h1>
               <span className={ui.hint}>{sesion.user.email}</span>
               <button type="button" className={s.textoBtn} onClick={() => setPerfil({ ...perfil, tutorial_visto: false })}>
@@ -92,7 +92,7 @@ export default function Panel() {
               </button>
             </div>
             {errorCarga && <p className={s.error}>{errorCarga}</p>}
-            {vitrina === undefined && !errorCarga && <p className={ui.hint}>Cargando tu puesto…</p>}
+            {vitrina === undefined && !errorCarga && <p className={ui.hint}>Cargando tu vitrina…</p>}
             {vitrina !== undefined && (
               <div className={s.columnas} data-apilado={Boolean(vitrina && !editando)}>
                 {vitrina && !editando ? (
@@ -124,7 +124,7 @@ function SinSesion() {
   const error = errorDeLogin()
   return (
     <section className={s.tarjeta} style={{ maxWidth: 640, margin: '24px auto 0' }}>
-      <h1 className={s.titulo}>Entra para ver tu puesto</h1>
+      <h1 className={s.titulo}>Entra para ver tu vitrina</h1>
       {error && (
         <p className={s.error} role="alert">
           {error}
@@ -142,7 +142,7 @@ function AyudaPrimeraVez() {
     <aside className={s.lateral}>
       <h2 className={s.h2}>Primera vez aquí</h2>
       <p className={ui.hint} style={{ fontSize: 16, margin: 0 }}>
-        Llena los datos de tu puesto y guarda. Queda a la vista de tus vecinos apenas guardas, y después agregas tus productos o servicios con foto.
+        Llena los datos de tu vitrina y guarda. Queda a la vista de tus vecinos apenas guardas, y después agregas tus productos o servicios con foto.
       </p>
     </aside>
   )
@@ -208,7 +208,7 @@ function FormVitrina({
 
   return (
     <form className={s.tarjeta} onSubmit={guardar}>
-      <h2 className={s.h2}>{vitrina ? 'Editando los datos del puesto' : 'Datos del puesto'}</h2>
+      <h2 className={s.h2}>{vitrina ? 'Editando los datos de tu vitrina' : 'Datos de tu vitrina'}</h2>
       <label className={ui.field}>
         Nombre del negocio
         <input
@@ -234,7 +234,7 @@ function FormVitrina({
         />
         <span className={ui.hint}>barriovertical.cl/{slug || 'tu-negocio'}</span>
       </label>
-      <div className={s.opciones} role="group" aria-label="Tipo de puesto">
+      <div className={s.opciones} role="group" aria-label="Tipo de vitrina">
         <button type="button" className={s.opcion} aria-pressed={tipo === 'venta'} onClick={() => setTipo('venta')}>
           Vendo productos
         </button>
@@ -263,7 +263,7 @@ function FormVitrina({
         </select>
       </label>
       <div className={ui.field}>
-        Color de tu puesto
+        Color de tu vitrina
         <Colores valor={estilo} onCambio={setEstilo} sugerido={CATEGORIAS.find((c) => c.id === categoria)?.estiloSugerido} />
       </div>
       <label className={ui.field}>
@@ -407,7 +407,7 @@ function ResumenPuesto({ vitrina, onEditar }: { vitrina: VitrinaFila; onEditar: 
         </p>
       ) : (
         <p className={s.error} style={{ margin: 0, background: '#f7e6bf', color: '#6b4a0c' }}>
-          Tu puesto está pausado por la administración. Escríbenos si no sabes por qué.
+          Tu vitrina está pausada por la administración. Escríbenos si no sabes por qué.
         </p>
       )}
       <dl className={s.datos}>

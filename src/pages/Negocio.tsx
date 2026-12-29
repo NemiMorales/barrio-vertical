@@ -36,7 +36,7 @@ function Puerta({ conSesion }: { conSesion: boolean }) {
     <div className={ui.page} data-theme="plataforma">
       <main className={ui.wrap} style={{ padding: '48px 0', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 560 }}>
         <h1 className={ui.h2} style={{ fontSize: 34 }}>
-          {conSesion ? 'Te falta un paso para comprar' : 'Entra para ver este puesto'}
+          {conSesion ? 'Te falta un paso para comprar' : 'Entra para ver esta vitrina'}
         </h1>
         <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5 }}>
           {conSesion
@@ -334,7 +334,7 @@ function Estantes() {
       </span>
       <div>
         <h2 className={ui.h2}>Estoy ordenando los estantes</h2>
-        <p className={ui.meta}>Mi puesto está casi listo. Vuelve en un ratito para ver lo que ofrezco.</p>
+        <p className={ui.meta}>Mi vitrina está casi lista. Vuelve en un ratito para ver lo que ofrezco.</p>
       </div>
     </section>
   )
@@ -495,7 +495,7 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
                 ))}
               </div>
               {dia && slots.every((sl) => !sl.libre) && <p className={ui.hint}>Este día no quedan horas. Prueba otro.</p>}
-              {!dia && <p className={ui.hint}>Este puesto no tiene días de atención en las próximas semanas.</p>}
+              {!dia && <p className={ui.hint}>Esta vitrina no tiene días de atención en las próximas semanas.</p>}
 
               <CompradorFields value={comprador} onChange={setComprador} />
 

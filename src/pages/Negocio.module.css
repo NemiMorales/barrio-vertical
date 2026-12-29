@@ -474,6 +474,7 @@
 
 /* Puesto sin publicaciones todavía */
 .estantes {
+  margin-top: 20px;
   display: flex;
   align-items: center;
   gap: 16px;

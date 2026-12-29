@@ -15,7 +15,8 @@ const REDES: { key: keyof Negocio['redes']; icon: IconName; label: (v: string) =
 /** Nunca muestra el depto: el único dato de contacto público es el WhatsApp del negocio. */
 export function Fachada({ negocio, vecino, atencion }: { negocio: Negocio; vecino?: Vecino; atencion?: string }) {
   const [copiado, setCopiado] = useState(false)
-  const host = window.location.host
+  // Siempre el dominio real, también en la vista previa
+  const host = 'barriovertical.cl'
   // Con «Sobre mí», el Instagram va como firma al final del texto en vez de chip
   const firma = negocio.descripcion && negocio.redes.instagram ? negocio.redes.instagram : null
   const redes = REDES.filter((r) => negocio.redes[r.key] && !(firma && r.key === 'instagram'))

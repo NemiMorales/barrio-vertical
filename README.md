@@ -59,9 +59,9 @@ Hecho por [noemimorales.dev](https://noemimorales.dev).
 No se construyen todavía:
 
 - Botón «Avísame cuando esté disponible» por correo para productos o servicios agotados.
-- Analítica para cada puesto (visitas al perfil, productos agregados al carrito), por ejemplo con PostHog.
+- Analítica para cada vitrina (visitas al perfil, productos agregados al carrito), por ejemplo con PostHog.
 - Apartado de contabilidad en beta («próximamente»).
-- Conectar el Google Calendar de cada puesto para ocultar las horas ocupadas.
+- Conectar el Google Calendar de cada vitrina para ocultar las horas ocupadas.
 - Promociones que se repiten solas (ej. cada lunes a las 18:00) con aviso a los compradores.
 - Correos de aviso para Noemi (cuentas borradas, pedidos de datos) con Resend.
 
@@ -69,8 +69,8 @@ No se construyen todavía:
 
 Al entrar con Google cada persona elige si viene a comprar o a vender:
 
-- **Comprador:** escribe el código del edificio (tabla `edificios`), su nombre, torre, gustos y color. Solo con perfil ve los puestos.
-- **Vendedor:** su correo tiene que estar en `autorizados`. Arma su puesto en `/panel`, con tutorial la primera vez.
+- **Comprador:** escribe el código del edificio (tabla `edificios`), su nombre, torre, gustos y color. Solo con perfil ve las vitrinas.
+- **Vendedor:** su correo tiene que estar en `autorizados`. Arma su vitrina en `/panel`, con tutorial la primera vez.
 
 El perfil se crea con la función `crear_mi_perfil`. El cambio de reglas que abre el login a compradores está en
 `supabase/al-publicar-roles.sql` y se aplica al pasar esta versión a producción.

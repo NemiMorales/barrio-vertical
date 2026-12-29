@@ -48,7 +48,7 @@ export function ElegirRol({ userId, onListo }: { userId: string; onListo: () => 
         </button>
         <button type="button" className={s.rol} aria-pressed={rol === 'vendedor'} onClick={() => setRol('vendedor')}>
           <strong>Quiero mi vitrina</strong>
-          <span className={ui.hint}>Armar tu puesto con lo que vendes o el servicio que das, y recibir pedidos por WhatsApp.</span>
+          <span className={ui.hint}>Armar tu vitrina con lo que vendes o el servicio que das, y recibir pedidos por WhatsApp.</span>
         </button>
       </div>
 
@@ -57,12 +57,12 @@ export function ElegirRol({ userId, onListo }: { userId: string; onListo: () => 
       {rol === 'vendedor' &&
         (noAutorizado ? (
           <p className={s.error} role="alert">
-            Tu correo todavía no está autorizado para tener puesto. <Link to="/quiero-mi-vitrina" className={s.link}>Pide tu puesto aquí</Link> y te
+            Tu correo todavía no está autorizado para tener vitrina. <Link to="/quiero-mi-vitrina" className={s.link}>Pide tu vitrina aquí</Link> y te
             avisamos cuando esté listo.
           </p>
         ) : (
           <button type="button" className={ui.bigBtn} onClick={soyVendedor} disabled={ocupado} style={{ alignSelf: 'flex-start' }}>
-            {ocupado ? 'Revisando…' : 'Armar mi puesto'}
+            {ocupado ? 'Revisando…' : 'Armar mi vitrina'}
           </button>
         ))}
 

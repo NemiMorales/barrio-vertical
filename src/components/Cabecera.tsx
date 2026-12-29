@@ -5,7 +5,7 @@ import s from './Cabecera.module.css'
 
 /**
  * Cabecera de la plataforma: logo, menú y botones.
- * Con `aqui`, en vez de los botones de invitación muestra dónde está la persona (ej: "Configurando tu puesto").
+ * Con `aqui`, en vez de los botones de invitación muestra dónde está la persona (ej: "Configurando tu vitrina").
  */
 export function Cabecera({ conMenu = false, aqui }: { conMenu?: boolean; aqui?: string }) {
   const sesion = useSesion()
