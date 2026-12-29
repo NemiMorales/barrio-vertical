@@ -334,7 +334,7 @@ function VitrinaVacia() {
       <path d="M26 18 H38 L36 34 H22 Z M50 18 H62 L64 34 H50 Z M74 18 H86 L90 34 H78 Z" fill="#fff" opacity=".2" />
       <path d="M6 34 H94 V38 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 Z" fill="var(--toldo)" />
       <rect x="22" y="46" width="56" height="40" rx="3" fill="var(--soft)" />
-      <path d="M28 50 L36 58 M60 52 L70 62" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".8" />
+      <path d="M27 67 L33 73 M66 49 L73 56" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".8" />
       <rect x="24" y="62" width="52" height="3" rx="1.5" fill="var(--wood, #c49f72)" />
       <rect x="24" y="76" width="52" height="3" rx="1.5" fill="var(--wood, #c49f72)" />
       <path d="M44 41 L50 46 L56 41" stroke="var(--primary-dark)" strokeWidth="1.5" fill="none" />
