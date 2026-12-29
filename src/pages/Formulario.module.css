@@ -525,3 +525,14 @@
   font-size: 14px;
   line-height: 1.45;
 }
+
+/* Administración: lista de solicitudes */
+.solicitudes {
+  display: grid;
+  gap: 16px;
+}
+
+.guardado[data-estado='rechazada'] {
+  background: #f3dcd4;
+  color: #8a3d22;
+}

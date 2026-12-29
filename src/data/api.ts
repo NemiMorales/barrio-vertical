@@ -358,3 +358,36 @@ export async function crearMiPerfil(p: NuevoPerfil): Promise<void> {
   if (/no_autorizado/.test(error.message)) throw new Error('no_autorizado')
   throw new Error(error.message)
 }
+
+/* ───────────── Administración ───────────── */
+
+export interface SolicitudFila extends Solicitud {
+  id: string
+  estado: 'nueva' | 'aprobada' | 'rechazada'
+  creada_en: string
+}
+
+export async function soyAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('soy_admin')
+  if (error) return false
+  return data === true
+}
+
+export async function listarSolicitudes(): Promise<SolicitudFila[]> {
+  const { data, error } = await supabase
+    .from('solicitudes')
+    .select('id, nombre_negocio, tipo, que_ofrece, whatsapp, instagram, email, foto, estado, creada_en')
+    .order('creada_en', { ascending: false })
+  falla(error)
+  return (data ?? []) as SolicitudFila[]
+}
+
+export async function autorizarSolicitud(id: string): Promise<void> {
+  const { error } = await supabase.rpc('autorizar_solicitud', { p_id: id })
+  falla(error)
+}
+
+export async function rechazarSolicitud(id: string): Promise<void> {
+  const { error } = await supabase.rpc('rechazar_solicitud', { p_id: id })
+  falla(error)
+}

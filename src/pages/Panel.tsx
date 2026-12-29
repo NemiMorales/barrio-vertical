@@ -17,6 +17,7 @@ import {
   miVitrina,
   misPublicaciones,
   SLUGS_RESERVADOS,
+  soyAdmin,
   subirFoto,
   type Perfil,
   type PublicacionFila,
@@ -47,12 +48,14 @@ export default function Panel() {
   const [vitrina, setVitrina] = useState<VitrinaFila | null | undefined>(undefined)
   const [errorCarga, setErrorCarga] = useState('')
   const [editando, setEditando] = useState(false)
+  const [admin, setAdmin] = useState(false)
 
   const cargarPerfil = () => miPerfil().then(setPerfil, () => setErrorCarga('No pudimos cargar tu perfil. Prueba recargando la página.'))
 
   useEffect(() => {
     if (!sesion) return
     cargarPerfil()
+    soyAdmin().then(setAdmin)
     miVitrina().then(setVitrina, () => setErrorCarga('No pudimos cargar tu vitrina. Prueba recargando la página.'))
   }, [sesion])
 
@@ -86,6 +89,11 @@ export default function Panel() {
               <button type="button" className={s.textoBtn} onClick={() => setPerfil({ ...perfil, tutorial_visto: false })}>
                 Ver tutorial
               </button>
+              {admin && (
+                <Link to="/admin" className={s.link}>
+                  Solicitudes
+                </Link>
+              )}
               <Link to="/cuenta" className={s.link}>Mi cuenta</Link>
               <button type="button" className={s.quitar} style={{ borderColor: 'var(--primary)', color: 'var(--primary-dark)' }} onClick={() => supabase.auth.signOut()}>
                 Salir

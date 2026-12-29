@@ -5,6 +5,7 @@ import Cuenta from './pages/Cuenta'
 import Entrar from './pages/Entrar'
 import Inicio from './pages/Inicio'
 import Vitrinear from './pages/Vitrinear'
+import Admin from './pages/Admin'
 import MiPerfil from './pages/MiPerfil'
 import NegocioPage from './pages/Negocio'
 import NotFound from './pages/NotFound'
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { path: '/cuenta', element: <Cuenta /> },
       { path: '/perfil', element: <MiPerfil /> },
       { path: '/vitrinear', element: <Vitrinear /> },
+      { path: '/admin', element: <Admin /> },
       { path: '/privacidad', element: <Privacidad /> },
       { path: '/:slug', element: <NegocioPage /> },
       { path: '*', element: <NotFound /> },
