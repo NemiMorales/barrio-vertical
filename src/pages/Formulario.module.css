@@ -515,3 +515,13 @@
   font-weight: 700;
   font-size: 14px;
 }
+
+/* Aviso suave dentro de un campo */
+.aviso {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7e6bf;
+  color: #6b4a0c;
+  font-size: 14px;
+  line-height: 1.45;
+}

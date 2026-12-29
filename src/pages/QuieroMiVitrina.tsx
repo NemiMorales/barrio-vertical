@@ -18,6 +18,8 @@ interface Elegida {
 
 export default function QuieroMiVitrina() {
   const sesion = useSesion()
+  const [correo, setCorreo] = useState('')
+  const otroCorreo = Boolean(sesion?.user.email && /@.+\./.test(correo) && correo !== sesion.user.email.toLowerCase())
   const [tipo, setTipo] = useState<'venta' | 'servicio'>('venta')
   const [foto, setFoto] = useState<Elegida | null>(null)
   const [lista, setLista] = useState<(FotoLista & { url: string }) | null>(null)
@@ -85,6 +87,11 @@ export default function QuieroMiVitrina() {
             <p className={s.bajada} style={{ margin: 0 }}>
               Te vamos a escribir a tu WhatsApp para confirmar que vives en el edificio. Cuando autoricemos tu correo, entras con Google y armas tu vitrina.
             </p>
+            {otroCorreo && (
+              <p className={s.aviso} style={{ margin: 0 }}>
+                Recuerda: para armar tu vitrina tienes que entrar con {correo}, no con {sesion?.user.email}.
+              </p>
+            )}
             {lista && foto && (
               <p className={s.ok}>
                 Tu foto quedó lista para la web: de {peso(foto.archivo.size)} a {peso(lista.blob.size)} ({lista.ancho} × {lista.alto} px).
@@ -140,8 +147,21 @@ export default function QuieroMiVitrina() {
                 </div>
                 <label className={ui.field}>
                   Tu correo de Gmail
-                  <input className={ui.input} name="email" type="email" autoComplete="email" placeholder="tunombre@gmail.com" defaultValue={sesion?.user.email ?? ''} key={sesion?.user.email ?? 'sin-sesion'} required />
-                  <span className={ui.hint}>Usa el mismo Gmail con el que entras a Barrio Vertical: ese es el que se autoriza para tener vitrina.</span>
+                  <input
+                    className={ui.input}
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="tunombre@gmail.com"
+                    required
+                    onChange={(e) => setCorreo(e.target.value.trim().toLowerCase())}
+                  />
+                  <span className={ui.hint}>Es el Gmail que vamos a autorizar para tu vitrina. Puede ser otro distinto al que usas para vitrinear.</span>
+                  {otroCorreo && (
+                    <span className={s.aviso} role="status">
+                      Este es otro correo: para crear tu vitrina tendrás que entrar a Barrio Vertical con {correo}. Con {sesion?.user.email} puedes seguir vitrineando.
+                    </span>
+                  )}
                 </label>
                 <p className={ui.hint} style={{ margin: 0, fontSize: 15 }}>
                   En tu vitrina solo se verá tu WhatsApp para pedidos. Tu depto y tu correo nunca aparecen.
