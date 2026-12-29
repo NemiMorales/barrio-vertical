@@ -18,6 +18,7 @@ export default function Admin() {
   const [error, setError] = useState('')
   const [ocupada, setOcupada] = useState<string | null>(null)
   const [verTodas, setVerTodas] = useState(false)
+  const [aviso, setAviso] = useState('')
 
   const cargar = () => listarSolicitudes().then(setLista, () => setError('No pudimos cargar las solicitudes. Prueba recargando.'))
 
@@ -33,8 +34,19 @@ export default function Admin() {
     if (!autorizar && !window.confirm(`¿Rechazar la solicitud de ${sol.nombre_negocio}?`)) return
     setOcupada(sol.id)
     setError('')
+    setAviso('')
     try {
-      await (autorizar ? autorizarSolicitud(sol.id) : rechazarSolicitud(sol.id))
+      if (autorizar) {
+        const r = await autorizarSolicitud(sol.id)
+        setAviso(
+          r.correo === 'enviado'
+            ? `Autorizada. Le mandamos el correo a ${sol.email}.`
+            : `Autorizada, pero el correo a ${sol.email} no salió. Avísale por WhatsApp que ya puede entrar.`,
+        )
+      } else {
+        await rechazarSolicitud(sol.id)
+        setAviso(`Rechazaste la solicitud de ${sol.nombre_negocio}.`)
+      }
       await cargar()
     } catch {
       setError('No se pudo guardar. Prueba de nuevo.')
@@ -60,9 +72,14 @@ export default function Admin() {
           <>
             <h1 className={s.titulo}>Solicitudes de vitrina</h1>
             <p className={ui.hint} style={{ margin: 0, fontSize: 16 }}>
-              Al autorizar, ese Gmail ya puede entrar y armar su vitrina, que sale a la vista apenas la guarde. Las no autorizadas se borran a los 3 meses.
+              Al autorizar, ese Gmail ya puede entrar y armar su vitrina, y le llega un correo avisándole. Su vitrina sale a la vista apenas la guarde. Las no autorizadas se borran a los 3 meses.
             </p>
             {error && <p className={s.error}>{error}</p>}
+            {aviso && (
+              <p className={s.ok} role="status">
+                {aviso}
+              </p>
+            )}
             {lista === null && !error && <p className={ui.hint}>Cargando…</p>}
             {lista && nuevas.length === 0 && <p className={s.ok}>No hay solicitudes nuevas.</p>}
             <div className={s.solicitudes}>

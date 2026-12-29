@@ -382,9 +382,19 @@ export async function listarSolicitudes(): Promise<SolicitudFila[]> {
   return (data ?? []) as SolicitudFila[]
 }
 
-export async function autorizarSolicitud(id: string): Promise<void> {
-  const { error } = await supabase.rpc('autorizar_solicitud', { p_id: id })
-  falla(error)
+/** Autoriza el correo de la solicitud y le manda el aviso «¡Tu vitrina está autorizada!». */
+export async function autorizarSolicitud(id: string): Promise<{ correo: 'enviado' | 'no_enviado' }> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('sin_sesion')
+  const r = await fetch('/api/autorizar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id }),
+  })
+  if (!r.ok) throw new Error('no_autorizado')
+  const j = (await r.json()) as { correo?: string }
+  return { correo: j.correo === 'enviado' ? 'enviado' : 'no_enviado' }
 }
 
 export async function rechazarSolicitud(id: string): Promise<void> {
