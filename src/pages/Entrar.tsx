@@ -39,7 +39,7 @@ export default function Entrar() {
 
   return (
     <div className={ui.page} data-theme="plataforma">
-      <Cabecera />
+      <Cabecera aqui="Entrar" />
       <main className={`${ui.wrap} ${s.main}`}>
         <div className={s.columnas}>
           <section className={s.tarjeta}>

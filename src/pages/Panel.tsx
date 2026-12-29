@@ -46,6 +46,7 @@ export default function Panel() {
   const [perfil, setPerfil] = useState<Perfil | null | undefined>(undefined)
   const [vitrina, setVitrina] = useState<VitrinaFila | null | undefined>(undefined)
   const [errorCarga, setErrorCarga] = useState('')
+  const [editando, setEditando] = useState(false)
 
   const cargarPerfil = () => miPerfil().then(setPerfil, () => setErrorCarga('No pudimos cargar tu perfil. Prueba recargando la página.'))
 
@@ -69,7 +70,7 @@ export default function Panel() {
 
   return (
     <div className={ui.page} data-theme="plataforma">
-      <Cabecera />
+      <Cabecera aqui={sesion && perfil === null ? 'Primeros pasos' : 'Configurando tu puesto'} />
       <main className={`${ui.wrap} ${s.main}`}>
         {sesion === undefined && <p className={ui.hint}>Cargando…</p>}
         {sesion === null && <SinSesion />}
@@ -93,8 +94,20 @@ export default function Panel() {
             {errorCarga && <p className={s.error}>{errorCarga}</p>}
             {vitrina === undefined && !errorCarga && <p className={ui.hint}>Cargando tu puesto…</p>}
             {vitrina !== undefined && (
-              <div className={s.columnas}>
-                <FormVitrina vitrina={vitrina} onGuardada={setVitrina} />
+              <div className={s.columnas} data-apilado={Boolean(vitrina && !editando)}>
+                {vitrina && !editando ? (
+                  <ResumenPuesto vitrina={vitrina} onEditar={() => setEditando(true)} />
+                ) : (
+                  <FormVitrina
+                    vitrina={vitrina}
+                    onGuardada={(v) => {
+                      setVitrina(v)
+                      setEditando(false)
+                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                    }}
+                    onCancelar={vitrina ? () => setEditando(false) : undefined}
+                  />
+                )}
                 {vitrina ? <Publicaciones vitrina={vitrina} carpeta={sesion.user.id} /> : <AyudaPrimeraVez />}
               </div>
             )}
@@ -129,13 +142,21 @@ function AyudaPrimeraVez() {
     <aside className={s.lateral}>
       <h2 className={s.h2}>Primera vez aquí</h2>
       <p className={ui.hint} style={{ fontSize: 16, margin: 0 }}>
-        Llena los datos de tu puesto y guarda. Después podrás agregar tus productos o servicios con foto. Tu puesto se publica cuando la administración lo aprueba.
+        Llena los datos de tu puesto y guarda. Queda a la vista de tus vecinos apenas guardas, y después agregas tus productos o servicios con foto.
       </p>
     </aside>
   )
 }
 
-function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onGuardada: (v: VitrinaFila) => void }) {
+function FormVitrina({
+  vitrina,
+  onGuardada,
+  onCancelar,
+}: {
+  vitrina: VitrinaFila | null
+  onGuardada: (v: VitrinaFila) => void
+  onCancelar?: () => void
+}) {
   const [tipo, setTipo] = useState<'venta' | 'servicio'>(vitrina?.tipo ?? 'venta')
   const [slug, setSlug] = useState(vitrina?.slug ?? '')
   const [slugTocado, setSlugTocado] = useState(Boolean(vitrina))
@@ -178,7 +199,6 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
         vitrina?.id,
       )
       onGuardada(guardada)
-      setAviso({ ok: true, texto: 'Guardado.' })
     } catch (err) {
       setAviso({ ok: false, texto: mensajeError(err) })
     } finally {
@@ -188,17 +208,7 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
 
   return (
     <form className={s.tarjeta} onSubmit={guardar}>
-      <h2 className={s.h2}>Datos del puesto</h2>
-      {vitrina &&
-        (vitrina.aprobada ? (
-          <p className={s.ok}>
-            Publicada en <Link to={`/${vitrina.slug}`} className={s.link}>barriovertical.cl/{vitrina.slug}</Link>
-          </p>
-        ) : (
-          <p className={s.error} style={{ background: '#f7e6bf', color: '#6b4a0c' }}>
-            Esperando que la administración apruebe tu puesto.
-          </p>
-        ))}
+      <h2 className={s.h2}>{vitrina ? 'Editando los datos del puesto' : 'Datos del puesto'}</h2>
       <label className={ui.field}>
         Nombre del negocio
         <input
@@ -356,10 +366,71 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
           {aviso.texto}
         </p>
       )}
-      <button type="submit" className={ui.bigBtn} disabled={guardando} style={{ alignSelf: 'flex-start' }}>
-        {guardando ? 'Guardando…' : 'Guardar'}
-      </button>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button type="submit" className={ui.bigBtn} disabled={guardando}>
+          {guardando ? 'Guardando…' : 'Guardar'}
+        </button>
+        {onCancelar && (
+          <button type="button" className={ui.bigBtnOutline} onClick={onCancelar} disabled={guardando}>
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
+  )
+}
+
+/** Datos del puesto ya guardados, en chico, con botón para volver a editarlos. */
+function ResumenPuesto({ vitrina, onEditar }: { vitrina: VitrinaFila; onEditar: () => void }) {
+  const categoria = CATEGORIAS.find((c) => c.id === vitrina.categoria)?.nombre
+  const duracion = DURACIONES.find((d) => d.min === vitrina.atencion_min)?.texto
+  const horario =
+    vitrina.hora_desde && vitrina.hora_hasta && vitrina.dias.length
+      ? describirHorario({ dias: [...vitrina.dias].sort(), desde: vitrina.hora_desde.slice(0, 5), hasta: vitrina.hora_hasta.slice(0, 5) })
+      : 'Sin horario'
+  return (
+    <section className={`${s.tarjeta} ${s.resumen}`} aria-labelledby="resumen-puesto">
+      <div className={s.resumenCabeza}>
+        <span className={s.guardado}>
+          <Icon name="check" size={16} /> Guardado
+        </span>
+        <h2 id="resumen-puesto" className={s.h2} style={{ marginRight: 'auto' }}>
+          {vitrina.nombre}
+        </h2>
+        <button type="button" className={ui.bigBtnOutline} onClick={onEditar}>
+          Editar datos
+        </button>
+      </div>
+      {vitrina.aprobada ? (
+        <p className={s.ok} style={{ margin: 0 }}>
+          A la vista en <Link to={`/${vitrina.slug}`} className={s.link}>barriovertical.cl/{vitrina.slug}</Link>
+        </p>
+      ) : (
+        <p className={s.error} style={{ margin: 0, background: '#f7e6bf', color: '#6b4a0c' }}>
+          Tu puesto está pausado por la administración. Escríbenos si no sabes por qué.
+        </p>
+      )}
+      <dl className={s.datos}>
+        <dt>Tipo</dt>
+        <dd>
+          {vitrina.tipo === 'servicio' ? 'Doy un servicio' : 'Vendo productos'}
+          {categoria ? ` · ${categoria}` : ''}
+        </dd>
+        <dt>Atiendes</dt>
+        <dd>
+          {horario}
+          {vitrina.atiende_festivos ? ' · también festivos' : ''}
+        </dd>
+        {vitrina.tipo === 'servicio' && (
+          <>
+            <dt>Cada atención</dt>
+            <dd>{[vitrina.atencion_nombre, duracion].filter(Boolean).join(' · ') || 'Sin datos'}</dd>
+          </>
+        )}
+        <dt>WhatsApp</dt>
+        <dd>{vitrina.whatsapp ?? 'Falta tu WhatsApp'}</dd>
+      </dl>
+    </section>
   )
 }
 

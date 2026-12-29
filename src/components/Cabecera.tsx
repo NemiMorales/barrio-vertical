@@ -3,8 +3,11 @@ import { useSesion } from '../lib/supabase'
 import { Logo } from './Ilus'
 import s from './Cabecera.module.css'
 
-/** Cabecera de las páginas de la plataforma: logo, menú y los dos botones principales. */
-export function Cabecera({ conMenu = false }: { conMenu?: boolean }) {
+/**
+ * Cabecera de la plataforma: logo, menú y botones.
+ * Con `aqui`, en vez de los botones de invitación muestra dónde está la persona (ej: "Configurando tu puesto").
+ */
+export function Cabecera({ conMenu = false, aqui }: { conMenu?: boolean; aqui?: string }) {
   const sesion = useSesion()
   return (
     <header className={s.cabecera}>
@@ -20,14 +23,34 @@ export function Cabecera({ conMenu = false }: { conMenu?: boolean }) {
           <a href="#como-funciona">Cómo funciona</a>
         </nav>
       )}
-      <div className={s.botones}>
-        <Link to={sesion ? '/panel' : '/entrar'} className={s.entrar}>
-          {sesion ? 'Mi espacio' : 'Entrar'}
-        </Link>
-        <Link to="/quiero-mi-vitrina" className={s.quiero}>
-          Quiero mi vitrina
-        </Link>
-      </div>
+      {aqui ? (
+        <div className={s.botones}>
+          <span className={s.aqui} aria-current="page">
+            <span className={s.aquiPunto} aria-hidden="true" />
+            {aqui}
+          </span>
+          {sesion && (
+            <Link to="/" className={s.entrar}>
+              Ver puestos
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className={s.botones}>
+          {sesion ? (
+            <Link to="/panel" className={s.entrar}>
+              Mi espacio
+            </Link>
+          ) : (
+            <Link to="/entrar" className={s.entrar}>
+              Quiero vitrinear
+            </Link>
+          )}
+          <Link to="/quiero-mi-vitrina" className={s.quiero}>
+            Quiero mi vitrina
+          </Link>
+        </div>
+      )}
     </header>
   )
 }

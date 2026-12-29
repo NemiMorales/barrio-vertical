@@ -75,7 +75,7 @@ export default function QuieroMiVitrina() {
 
   return (
     <div className={ui.page} data-theme="plataforma">
-      <Cabecera />
+      <Cabecera aqui="Pidiendo tu vitrina" />
       <main className={`${ui.wrap} ${s.main}`}>
         {enviado ? (
           <section className={s.tarjeta} style={{ maxWidth: 720, margin: '24px auto 0' }}>

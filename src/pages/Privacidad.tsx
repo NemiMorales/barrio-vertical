@@ -9,7 +9,7 @@ import s from './Formulario.module.css'
 export default function Privacidad() {
   return (
     <div className={ui.page} data-theme="plataforma">
-      <Cabecera />
+      <Cabecera aqui="Privacidad y datos" />
       <main className={`${ui.wrap} ${s.main}`}>
         <article className={s.lectura}>
           <h1 className={s.titulo}>Política de privacidad</h1>

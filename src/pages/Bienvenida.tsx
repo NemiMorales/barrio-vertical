@@ -40,15 +40,15 @@ export function ElegirRol({ userId, onListo }: { userId: string; onListo: () => 
 
   return (
     <section className={s.tarjeta} style={{ maxWidth: 820, margin: '24px auto 0' }}>
-      <h1 className={s.titulo}>¿Qué vas a hacer en Barrio Vertical?</h1>
+      <h1 className={s.titulo}>¿A qué vienes a Barrio Vertical?</h1>
       <div className={s.roles}>
         <button type="button" className={s.rol} aria-pressed={rol === 'comprador'} onClick={() => setRol('comprador')}>
-          <strong>Comprar</strong>
-          <span className={ui.hint}>Ver los puestos del edificio, armar tu pedido y agendar servicios.</span>
+          <strong>Quiero vitrinear</strong>
+          <span className={ui.hint}>Mirar los puestos del edificio y, si algo te gusta, armar tu pedido o agendar una hora.</span>
         </button>
         <button type="button" className={s.rol} aria-pressed={rol === 'vendedor'} onClick={() => setRol('vendedor')}>
-          <strong>Vender u ofrecer un servicio</strong>
-          <span className={ui.hint}>Tener tu puesto con tus productos o servicios y recibir pedidos por WhatsApp.</span>
+          <strong>Quiero mi vitrina</strong>
+          <span className={ui.hint}>Armar tu puesto con lo que vendes o el servicio que das, y recibir pedidos por WhatsApp.</span>
         </button>
       </div>
 
@@ -62,7 +62,7 @@ export function ElegirRol({ userId, onListo }: { userId: string; onListo: () => 
           </p>
         ) : (
           <button type="button" className={ui.bigBtn} onClick={soyVendedor} disabled={ocupado} style={{ alignSelf: 'flex-start' }}>
-            {ocupado ? 'Revisando…' : 'Seguir como vendedor'}
+            {ocupado ? 'Revisando…' : 'Armar mi puesto'}
           </button>
         ))}
 

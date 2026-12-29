@@ -130,7 +130,7 @@ export default function Cuenta() {
               {vitrina === undefined
                 ? 'Cargando…'
                 : vitrina
-                  ? `${vitrina.nombre} · ${vitrina.aprobada ? 'publicada' : 'en revisión'}`
+                  ? `${vitrina.nombre} · ${vitrina.aprobada ? 'publicada' : 'pausada por la administración'}`
                   : 'Sin vitrina'}
             </dd>
             <dt>Publicaciones</dt>
@@ -164,7 +164,7 @@ export default function Cuenta() {
 function Marco({ children }: { children: ReactNode }) {
   return (
     <div className={ui.page} data-theme="plataforma">
-      <Cabecera />
+      <Cabecera aqui="Mi cuenta" />
       <main className={`${ui.wrap} ${s.main}`}>{children}</main>
       <Footer />
     </div>

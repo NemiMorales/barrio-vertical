@@ -1,6 +1,74 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Icon } from './Icon'
+import { Ilus, Toldo } from './Ilus'
 import ui from './ui.module.css'
+import m from './Tutorial.module.css'
 import s from '../pages/Formulario.module.css'
+
+/** Miniaturas de las pantallas reales, una por paso. */
+const MINIS: ReactNode[] = [
+  <div className={m.pantalla} key="puesto">
+    <div className={m.toldo}>
+      <Toldo color="#C85A32" />
+    </div>
+    <div className={m.letrero}>
+      <span className={m.iniciales}>PC</span>
+      <div>
+        <strong>Pan de Carmen</strong>
+        <span>Pan amasado y queques, torre B</span>
+      </div>
+    </div>
+    <div className={m.colores}>
+      {['#C85A32', '#5B7A5E', '#C46D7E', '#2B5B6C', '#D49A2A'].map((c, i) => (
+        <span key={c} style={{ background: c }} data-elegido={i === 0} />
+      ))}
+    </div>
+  </div>,
+  <div className={m.pantalla} key="horario">
+    <strong className={m.rotulo}>¿Cuándo atiendes?</strong>
+    <div className={m.dias}>
+      {['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map((d, i) => (
+        <span key={d} data-on={i < 6}>
+          {d}
+        </span>
+      ))}
+    </div>
+    <div className={m.horas}>
+      <span>
+        <Icon name="clock" size={14} /> 10:00
+      </span>
+      <span className={m.a}>a</span>
+      <span>
+        <Icon name="clock" size={14} /> 19:00
+      </span>
+    </div>
+    <span className={m.check}>
+      <span data-on="true">
+        <Icon name="check" size={12} strokeWidth={3} />
+      </span>
+      Atiendo festivos
+    </span>
+  </div>,
+  <div className={m.pantalla} key="oferta">
+    <div className={m.producto}>
+      <div className={m.foto}>
+        <Ilus kind="pan" color="#C85A32" />
+        <span className={m.promo}>Promo</span>
+      </div>
+      <div className={m.prodTexto}>
+        <strong>Pan amasado</strong>
+        <span className={m.precio}>$2.500 la docena</span>
+        <span className={m.quedan}>quedan 3</span>
+      </div>
+    </div>
+  </div>,
+  <div className={m.pantalla} key="whatsapp">
+    <div className={m.burbuja}>Hola, quiero 2 docenas de pan amasado para hoy a las 18:00</div>
+    <span className={m.wsp}>
+      <Icon name="whatsapp" size={18} /> Pedir por WhatsApp
+    </span>
+  </div>,
+]
 
 const PASOS = [
   {
@@ -17,7 +85,7 @@ const PASOS = [
   },
   {
     titulo: 'Recibe pedidos por WhatsApp',
-    texto: 'Cuando la administración aprueba tu puesto, los vecinos arman su pedido o eligen una hora y te escriben directo a tu WhatsApp.',
+    texto: 'Apenas guardas, tu puesto queda a la vista. Los vecinos arman su pedido o eligen una hora y te escriben directo a tu WhatsApp.',
   },
 ]
 
@@ -36,6 +104,9 @@ export function Tutorial({ onCerrar }: { onCerrar: () => void }) {
         <span className={ui.hint}>
           Paso {i + 1} de {PASOS.length}
         </span>
+        <div className={m.mini} aria-hidden="true">
+          {MINIS[i]}
+        </div>
         <h2 id="tutorial-titulo" className={s.h2}>
           {p.titulo}
         </h2>

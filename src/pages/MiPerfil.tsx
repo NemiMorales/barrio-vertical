@@ -140,7 +140,7 @@ function EditarPerfil({ perfil, onGuardado }: { perfil: Perfil; onGuardado: (p: 
 function Marco({ children }: { children: ReactNode }) {
   return (
     <div className={ui.page} data-theme="plataforma">
-      <Cabecera />
+      <Cabecera aqui="Tu perfil" />
       <main className={`${ui.wrap} ${s.main}`}>{children}</main>
       <Footer />
     </div>

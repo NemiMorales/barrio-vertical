@@ -145,10 +145,10 @@ export default function Inicio() {
             <div className={s.precio} style={{ background: 'var(--primary)' }}>
               <div className={s.precioTexto}>
                 <h2 className={s.h2Claro}>Entra para ver los puestos del edificio</h2>
-                <p className={s.precioSub}>Para comprar entras con Google y el código de tu edificio. Así solo los vecinos ven los puestos.</p>
+                <p className={s.precioSub}>Para vitrinear entras con Google y el código de tu edificio. Así solo los vecinos ven los puestos.</p>
               </div>
               <Link to="/entrar" className={s.precioBtn}>
-                Entrar
+                Quiero vitrinear
               </Link>
             </div>
           </section>

@@ -481,3 +481,37 @@
   gap: 4px;
   margin-bottom: 20px;
 }
+
+/* ── Datos del puesto guardados (acordeón cerrado) ── */
+.columnas[data-apilado='true'] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.columnas[data-apilado='true'] > * {
+  flex: none;
+  width: 100%;
+}
+
+.resumen {
+  gap: 14px;
+}
+
+.resumenCabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.guardado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok-text);
+  font-weight: 700;
+  font-size: 14px;
+}

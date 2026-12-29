@@ -242,12 +242,169 @@
   color: var(--muted);
 }
 
+/* Footer: cielo de noche como en noemimorales.dev, con la firma a mano */
 .footer {
   margin-top: auto;
-  padding: 36px 20px 28px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 20% 100%, #2e3a6e, #1b2244 55%, #0f1430);
+  color: #c9cfe3;
+  border-top: 1px solid rgba(175, 201, 223, 0.15);
+}
+
+.cielo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cielo::before,
+.cielo::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+
+.cielo::before {
+  left: -12%;
+  top: 25%;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, rgba(231, 195, 200, 0.2), rgba(231, 195, 200, 0) 65%);
+}
+
+.cielo::after {
+  right: -10%;
+  bottom: -30%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, rgba(242, 196, 90, 0.16), rgba(242, 196, 90, 0) 65%);
+}
+
+.estrella {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.6;
+  animation: titila 4s ease-in-out infinite;
+}
+
+@keyframes titila {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estrella {
+    animation: none;
+  }
+}
+
+.footerInner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 56px 20px 32px;
+  box-sizing: border-box;
+}
+
+.footerTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px 48px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(175, 201, 223, 0.2);
+}
+
+.footerMarca p {
+  margin: 12px 0 0;
+  max-width: 32ch;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.footerLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.footerCols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 56px;
+}
+
+.footerCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footerCol h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #afc9df;
+}
+
+.footerCol a {
+  color: #c9cfe3;
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 0.25s;
+}
+
+.footerCol a:hover,
+.firma:hover {
+  color: #e7c3c8;
+}
+
+.footerBottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  padding-top: 22px;
+  font-size: 14px;
+  color: #9aa3c2;
+}
+
+.firma {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+
+.mano {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  font-weight: 600;
+  color: #e7c3c8;
 }
 
 .demoBanner {

@@ -1,0 +1,230 @@
+/* Miniaturas del tutorial: versiones chicas de las pantallas reales del puesto. */
+.mini {
+  border-radius: 20px;
+  background: var(--paper);
+  padding: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.pantalla {
+  width: min(300px, 100%);
+  background: #fffdf9;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px -14px rgba(45, 49, 40, 0.45);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  animation: entra 0.35s ease-out;
+}
+
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantalla {
+    animation: none;
+  }
+}
+
+/* Paso 1: el puesto */
+.toldo {
+  height: 46px;
+  margin: -4px -4px 0;
+}
+
+.letrero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.letrero div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.letrero strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.letrero div span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.iniciales {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f6ded3;
+  color: #a8471f;
+  display: grid;
+  place-content: center;
+  font-weight: 700;
+  flex: none;
+}
+
+.colores {
+  display: flex;
+  gap: 8px;
+}
+
+.colores span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.colores span[data-elegido='true'] {
+  box-shadow: 0 0 0 2px #fffdf9, 0 0 0 4px var(--ink);
+}
+
+/* Paso 2: horario */
+.rotulo {
+  font-size: 14px;
+}
+
+.dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dias span {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dias span[data-on='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fffdf9;
+}
+
+.horas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.horas span:not(.a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-weight: 600;
+}
+
+.a {
+  color: var(--muted);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.check span {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--primary);
+  color: #fffdf9;
+  display: grid;
+  place-content: center;
+}
+
+/* Paso 3: una publicación */
+.producto {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.foto {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 14px;
+  background: #f6ded3;
+  padding: 10px;
+  box-sizing: border-box;
+  flex: none;
+}
+
+.promo {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #3b2a05;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.prodTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prodTexto strong {
+  font-size: 15px;
+}
+
+.precio {
+  font-weight: 700;
+  color: #a8471f;
+}
+
+.quedan {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f7e6bf;
+  color: #6b4a0c;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* Paso 4: el pedido por WhatsApp */
+.burbuja {
+  align-self: flex-end;
+  max-width: 85%;
+  background: #dcf3d6;
+  color: #1f3b1a;
+  padding: 9px 12px;
+  border-radius: 14px 14px 4px 14px;
+  line-height: 1.35;
+}
+
+.wsp {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: #2f7d3b;
+  color: #fff;
+  font-weight: 700;
+}

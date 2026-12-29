@@ -76,3 +76,24 @@
     display: flex;
   }
 }
+
+/* Dónde estás: reemplaza los botones de invitación dentro de la plataforma */
+.aqui {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  background: var(--paper);
+  color: var(--primary-dark);
+}
+
+.aquiPunto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accion);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accion) 22%, transparent);
+}
