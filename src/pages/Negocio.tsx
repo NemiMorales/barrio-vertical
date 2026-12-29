@@ -325,12 +325,34 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
 
 /* ───────────────────────── Servicio (con agenda) ───────────────────────── */
 
+/** Vitrina vacía: toldo, vidrio y repisas sin nada, con un letrero de «pronto». */
+function VitrinaVacia() {
+  return (
+    <svg viewBox="0 0 100 100" width="100%" height="100%">
+      <rect x="14" y="30" width="72" height="62" rx="4" fill="#fffdf9" />
+      <path d="M10 18 H90 L94 34 H6 Z" fill="var(--toldo)" />
+      <path d="M26 18 H38 L36 34 H22 Z M50 18 H62 L64 34 H50 Z M74 18 H86 L90 34 H78 Z" fill="#fff" opacity=".2" />
+      <path d="M6 34 H94 V38 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 a5.9 4 0 0 1 -11.75 0 Z" fill="var(--toldo)" />
+      <rect x="22" y="46" width="56" height="40" rx="3" fill="var(--soft)" />
+      <path d="M28 50 L36 58 M60 52 L70 62" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".8" />
+      <rect x="24" y="62" width="52" height="3" rx="1.5" fill="var(--wood, #c49f72)" />
+      <rect x="24" y="76" width="52" height="3" rx="1.5" fill="var(--wood, #c49f72)" />
+      <path d="M44 41 L50 46 L56 41" stroke="var(--primary-dark)" strokeWidth="1.5" fill="none" />
+      <rect x="38" y="50" width="24" height="9" rx="2" fill="#fffdf9" stroke="var(--primary-dark)" strokeWidth="1.2" />
+      <text x="50" y="56.8" textAnchor="middle" fontSize="6" fontWeight="700" fill="var(--primary-dark)" fontFamily="var(--font-body)">
+        pronto
+      </text>
+      <rect x="10" y="90" width="80" height="4" rx="2" fill="var(--primary-dark)" opacity=".25" />
+    </svg>
+  )
+}
+
 /** Puesto sin nada publicado todavía. */
 function Estantes() {
   return (
     <section className={s.estantes}>
       <span className={s.estantesArte} aria-hidden="true">
-        <Ilus kind="regalo" />
+        <VitrinaVacia />
       </span>
       <div>
         <h2 className={ui.h2}>Estoy ordenando los estantes</h2>
