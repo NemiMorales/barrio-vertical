@@ -13,18 +13,20 @@ export default function Privacidad() {
       <main className={`${ui.wrap} ${s.main}`}>
         <article className={s.lectura}>
           <h1 className={s.titulo}>Política de privacidad</h1>
-          <p className={ui.hint} style={{ fontSize: 15 }}>Última actualización: 28 de diciembre de 2026.</p>
+          <p className={ui.hint} style={{ fontSize: 15 }}>Última actualización: 29 de diciembre de 2026.</p>
           <p>
             Barrio Vertical es una plataforma para que los negocios y servicios de un edificio tengan su vitrina y reciban pedidos por WhatsApp.
             La administra Noemí Morales (<a href="https://noemimorales.dev">noemimorales.dev</a>). Aquí contamos qué datos usamos, para qué y qué
             puedes hacer con ellos, según la Ley 19.628 sobre protección de datos personales, modificada por la Ley 21.719.
           </p>
 
-          <h2>Si solo compras</h2>
+          <h2>Si vitrineas</h2>
           <p>
-            No necesitas cuenta. Cuando pides algo, tu nombre y tu depto van solo dentro del mensaje de WhatsApp que tú envías al negocio.
-            No los guardamos en nuestros servidores. Tu navegador recuerda tu nombre, tu depto y tu pedido en curso para la próxima vez; puedes
-            borrarlos desde la configuración de tu navegador.
+            Entras con tu cuenta de Google y, la primera vez, con el código de tu edificio. Guardamos tu perfil: tu nombre, tu torre, lo que te
+            gusta y el color que eliges. Lo usamos solo para mostrarte primero las vitrinas que te interesan y nadie más lo ve. Cuando pides
+            algo, tu nombre y tu depto van solo dentro del mensaje de WhatsApp que tú envías al negocio; ese mensaje no lo guardamos. Tu
+            navegador recuerda tu nombre, tu depto y tu pedido en curso para la próxima vez; puedes borrarlos desde la configuración de tu
+            navegador.
           </p>
 
           <h2>Si pides una vitrina</h2>
@@ -62,7 +64,7 @@ export default function Privacidad() {
           <h2>Cookies y datos en tu navegador</h2>
           <p>
             No usamos cookies de publicidad ni de analítica. Solo guardamos en tu navegador lo necesario para que la página funcione: tu sesión
-            si tienes vitrina, tu pedido en curso y tu nombre y depto para armar el mensaje. Por eso no te mostramos un aviso de cookies. Las
+            si entraste, tu pedido en curso y tu nombre y depto para armar el mensaje. Por eso no te mostramos un aviso de cookies. Las
             letras de la página se cargan desde Google Fonts, así que tu navegador se conecta a Google para descargarlas.
           </p>
 
@@ -72,7 +74,7 @@ export default function Privacidad() {
           </p>
           <ul>
             <li>
-              Si tienes vitrina, entra a <Link to="/cuenta">Mi cuenta</Link>: ahí ves tus datos, los descargas y puedes borrar tu vitrina o tu
+              Si tienes cuenta, entra a <Link to="/cuenta">Mi cuenta</Link>: ahí ves tus datos, los descargas y puedes borrar tu vitrina o tu
               cuenta completa en el momento.
             </li>
             <li>Si no tienes cuenta, por ejemplo porque enviaste una solicitud, usa este formulario y te respondemos dentro del plazo que fija la ley.</li>
