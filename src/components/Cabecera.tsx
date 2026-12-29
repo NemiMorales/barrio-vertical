@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
+import { useSesion } from '../lib/supabase'
 import { Logo } from './Ilus'
 import s from './Cabecera.module.css'
 
 /** Cabecera de las páginas de la plataforma: logo, menú y los dos botones principales. */
 export function Cabecera({ conMenu = false }: { conMenu?: boolean }) {
+  const sesion = useSesion()
   return (
     <header className={s.cabecera}>
       <Link to="/" className={s.marca} aria-label="Barrio Vertical, inicio">
@@ -19,8 +21,8 @@ export function Cabecera({ conMenu = false }: { conMenu?: boolean }) {
         </nav>
       )}
       <div className={s.botones}>
-        <Link to="/entrar" className={s.entrar}>
-          Entrar
+        <Link to={sesion ? '/panel' : '/entrar'} className={s.entrar}>
+          {sesion ? 'Mi espacio' : 'Entrar'}
         </Link>
         <Link to="/quiero-mi-vitrina" className={s.quiero}>
           Quiero mi vitrina

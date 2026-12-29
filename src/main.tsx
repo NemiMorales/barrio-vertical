@@ -4,6 +4,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import Cuenta from './pages/Cuenta'
 import Entrar from './pages/Entrar'
 import Inicio from './pages/Inicio'
+import MiPerfil from './pages/MiPerfil'
 import NegocioPage from './pages/Negocio'
 import NotFound from './pages/NotFound'
 import Panel from './pages/Panel'
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: '/entrar', element: <Entrar /> },
       { path: '/panel', element: <Panel /> },
       { path: '/cuenta', element: <Cuenta /> },
+      { path: '/perfil', element: <MiPerfil /> },
       { path: '/privacidad', element: <Privacidad /> },
       { path: '/:slug', element: <NegocioPage /> },
       { path: '*', element: <NotFound /> },

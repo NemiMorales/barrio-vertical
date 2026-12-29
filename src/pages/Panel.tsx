@@ -1,24 +1,31 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { Footer } from '../components/Bits'
+import { Colores } from '../components/Colores'
 import { Icon } from '../components/Icon'
+import { Tutorial } from '../components/Tutorial'
 import ui from '../components/ui.module.css'
 import {
   borrarPublicacion,
   cambiarEstado,
   crearPublicacion,
+  actualizarPerfil,
   guardarVitrina,
   mensajeError,
+  miPerfil,
   miVitrina,
   misPublicaciones,
   SLUGS_RESERVADOS,
   subirFoto,
+  type Perfil,
   type PublicacionFila,
   type VitrinaFila,
 } from '../data/api'
-import { CATEGORIAS, ESTILOS } from '../data/estilos'
-import type { EstadoOferta, Estilo, PrecioTipo } from '../data/types'
+import { CATEGORIAS } from '../data/estilos'
+import type { EstadoOferta, Estilo, Horario, PrecioTipo } from '../data/types'
+import { DIAS_CORTOS, describirHorario } from '../lib/horario'
+import { ElegirRol } from './Bienvenida'
 import { comprimirFoto } from '../lib/comprimir'
 import { clp } from '../lib/format'
 import { fotoPublica, supabase, useSesion } from '../lib/supabase'
@@ -36,13 +43,29 @@ const aSlug = (t: string) =>
 
 export default function Panel() {
   const sesion = useSesion()
+  const [perfil, setPerfil] = useState<Perfil | null | undefined>(undefined)
   const [vitrina, setVitrina] = useState<VitrinaFila | null | undefined>(undefined)
   const [errorCarga, setErrorCarga] = useState('')
 
+  const cargarPerfil = () => miPerfil().then(setPerfil, () => setErrorCarga('No pudimos cargar tu perfil. Prueba recargando la página.'))
+
   useEffect(() => {
     if (!sesion) return
-    miVitrina().then(setVitrina, () => setErrorCarga('No pudimos cargar tu vitrina. Prueba recargando la página.'))
+    cargarPerfil()
+    miVitrina().then(setVitrina, () => setErrorCarga('No pudimos cargar tu puesto. Prueba recargando la página.'))
   }, [sesion])
+
+  async function cerrarTutorial() {
+    if (!perfil) return
+    setPerfil({ ...perfil, tutorial_visto: true })
+    try {
+      setPerfil(await actualizarPerfil(perfil.id, { tutorial_visto: true }))
+    } catch {
+      /* si falla, solo vuelve a aparecer la próxima vez */
+    }
+  }
+
+  if (perfil?.rol === 'comprador') return <Navigate to="/perfil" replace />
 
   return (
     <div className={ui.page} data-theme="plataforma">
@@ -50,20 +73,25 @@ export default function Panel() {
       <main className={`${ui.wrap} ${s.main}`}>
         {sesion === undefined && <p className={ui.hint}>Cargando…</p>}
         {sesion === null && <SinSesion />}
-        {sesion && (
+        {sesion && perfil === null && <ElegirRol userId={sesion.user.id} onListo={cargarPerfil} />}
+        {sesion && perfil && (
           <>
+            {!perfil.tutorial_visto && <Tutorial onCerrar={cerrarTutorial} />}
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 16 }}>
               <h1 className={s.titulo} style={{ marginRight: 'auto' }}>
-                Tu panel
+                Tu puesto
               </h1>
               <span className={ui.hint}>{sesion.user.email}</span>
+              <button type="button" className={s.textoBtn} onClick={() => setPerfil({ ...perfil, tutorial_visto: false })}>
+                Ver tutorial
+              </button>
               <Link to="/cuenta" className={s.link}>Mi cuenta</Link>
               <button type="button" className={s.quitar} style={{ borderColor: 'var(--primary)', color: 'var(--primary-dark)' }} onClick={() => supabase.auth.signOut()}>
                 Salir
               </button>
             </div>
             {errorCarga && <p className={s.error}>{errorCarga}</p>}
-            {vitrina === undefined && !errorCarga && <p className={ui.hint}>Cargando tu vitrina…</p>}
+            {vitrina === undefined && !errorCarga && <p className={ui.hint}>Cargando tu puesto…</p>}
             {vitrina !== undefined && (
               <div className={s.columnas}>
                 <FormVitrina vitrina={vitrina} onGuardada={setVitrina} />
@@ -72,6 +100,7 @@ export default function Panel() {
             )}
           </>
         )}
+        {sesion && perfil === undefined && !errorCarga && <p className={ui.hint}>Cargando…</p>}
       </main>
       <Footer />
     </div>
@@ -82,7 +111,7 @@ function SinSesion() {
   const error = errorDeLogin()
   return (
     <section className={s.tarjeta} style={{ maxWidth: 640, margin: '24px auto 0' }}>
-      <h1 className={s.titulo}>Entra para ver tu panel</h1>
+      <h1 className={s.titulo}>Entra para ver tu puesto</h1>
       {error && (
         <p className={s.error} role="alert">
           {error}
@@ -100,7 +129,7 @@ function AyudaPrimeraVez() {
     <aside className={s.lateral}>
       <h2 className={s.h2}>Primera vez aquí</h2>
       <p className={ui.hint} style={{ fontSize: 16, margin: 0 }}>
-        Llena los datos de tu vitrina y guarda. Después podrás agregar tus productos o servicios con foto. Tu vitrina se publica cuando la administración la aprueba.
+        Llena los datos de tu puesto y guarda. Después podrás agregar tus productos o servicios con foto. Tu puesto se publica cuando la administración lo aprueba.
       </p>
     </aside>
   )
@@ -111,6 +140,9 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
   const [slug, setSlug] = useState(vitrina?.slug ?? '')
   const [slugTocado, setSlugTocado] = useState(Boolean(vitrina))
   const [estilo, setEstilo] = useState<Estilo>(vitrina?.estilo ?? 'horno')
+  const [categoria, setCategoria] = useState(vitrina?.categoria ?? '')
+  const [dias, setDias] = useState<number[]>(vitrina?.dias ?? [1, 2, 3, 4, 5, 6])
+  const [festivos, setFestivos] = useState(vitrina?.atiende_festivos ?? false)
   const [guardando, setGuardando] = useState(false)
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
 
@@ -129,12 +161,19 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
           slug,
           tipo,
           estilo,
-          categoria: vacio(t('categoria')),
+          categoria: vacio(categoria),
           eslogan: vacio(t('eslogan')),
           bajada: vacio(t('bajada')),
           descripcion: vacio(t('descripcion')),
           whatsapp: vacio(t('whatsapp').replace(/[^\d+ ]/g, '')),
           instagram: vacio(t('instagram').replace(/^@/, '')),
+          dias: [...dias].sort(),
+          hora_desde: vacio(t('hora_desde')),
+          hora_hasta: vacio(t('hora_hasta')),
+          atiende_festivos: festivos,
+          atencion_nombre: tipo === 'servicio' ? vacio(t('atencion_nombre')) : null,
+          atencion_min: tipo === 'servicio' && t('atencion_min') ? Number(t('atencion_min')) : null,
+          atencion_nota: tipo === 'servicio' ? vacio(t('atencion_nota')) : null,
         },
         vitrina?.id,
       )
@@ -149,7 +188,7 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
 
   return (
     <form className={s.tarjeta} onSubmit={guardar}>
-      <h2 className={s.h2}>Tu vitrina</h2>
+      <h2 className={s.h2}>Datos del puesto</h2>
       {vitrina &&
         (vitrina.aprobada ? (
           <p className={s.ok}>
@@ -157,7 +196,7 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
           </p>
         ) : (
           <p className={s.error} style={{ background: '#f7e6bf', color: '#6b4a0c' }}>
-            Esperando que la administración apruebe tu vitrina.
+            Esperando que la administración apruebe tu puesto.
           </p>
         ))}
       <label className={ui.field}>
@@ -185,7 +224,7 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
         />
         <span className={ui.hint}>barriovertical.cl/{slug || 'tu-negocio'}</span>
       </label>
-      <div className={s.opciones} role="group" aria-label="Tipo de vitrina">
+      <div className={s.opciones} role="group" aria-label="Tipo de puesto">
         <button type="button" className={s.opcion} aria-pressed={tipo === 'venta'} onClick={() => setTipo('venta')}>
           Vendo productos
         </button>
@@ -198,10 +237,11 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
         <select
           className={s.select}
           name="categoria"
-          defaultValue={vitrina?.categoria ?? ''}
+          value={categoria}
           onChange={(e) => {
+            setCategoria(e.target.value)
             const c = CATEGORIAS.find((x) => x.id === e.target.value)
-            if (c && !vitrina) setEstilo(c.estiloSugerido)
+            if (c) setEstilo(c.estiloSugerido)
           }}
         >
           <option value="">Elige una</option>
@@ -212,16 +252,10 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
           ))}
         </select>
       </label>
-      <label className={ui.field}>
-        Estilo de tu tienda
-        <select className={s.select} name="estilo" value={estilo} onChange={(e) => setEstilo(e.target.value as Estilo)}>
-          {ESTILOS.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.nombre} · {e.ideal}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className={ui.field}>
+        Color de tu puesto
+        <Colores valor={estilo} onCambio={setEstilo} sugerido={CATEGORIAS.find((c) => c.id === categoria)?.estiloSugerido} />
+      </div>
       <label className={ui.field}>
         <span>
           Frase corta <span className={ui.hint}>(opcional)</span>
@@ -250,7 +284,73 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
           <input className={ui.input} name="instagram" defaultValue={vitrina?.instagram ?? ''} placeholder="tunegocio" />
         </label>
       </div>
-      <span className={ui.hint}>Tu WhatsApp es el único dato tuyo que se ve en tu vitrina. Tu depto nunca aparece.</span>
+      <span className={ui.hint}>Tu WhatsApp es el botón para pedirte y es el único dato tuyo que se ve. Tu depto nunca aparece.</span>
+
+      <div className={s.bloque}>
+        <strong>¿Cuándo atiendes?</strong>
+        <div className={s.chips} role="group" aria-label="Días que atiendes">
+          {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+            <button
+              key={d}
+              type="button"
+              className={s.chip}
+              aria-pressed={dias.includes(d)}
+              onClick={() => setDias(dias.includes(d) ? dias.filter((x) => x !== d) : [...dias, d])}
+            >
+              {DIAS_CORTOS[d]}
+            </button>
+          ))}
+        </div>
+        <div className={s.fila}>
+          <label className={ui.field}>
+            Desde
+            <input className={ui.input} type="time" name="hora_desde" defaultValue={vitrina?.hora_desde ?? '10:00'} />
+          </label>
+          <label className={ui.field}>
+            Hasta
+            <input className={ui.input} type="time" name="hora_hasta" defaultValue={vitrina?.hora_hasta ?? '19:00'} />
+          </label>
+        </div>
+        <label className={s.check}>
+          <input type="checkbox" checked={festivos} onChange={(e) => setFestivos(e.target.checked)} />
+          <span>Atiendo los días festivos</span>
+        </label>
+      </div>
+
+      {tipo === 'servicio' && (
+        <div className={s.bloque}>
+          <strong>Cada atención</strong>
+          <div className={s.fila}>
+            <label className={ui.field}>
+              Cómo se llama
+              <input className={ui.input} name="atencion_nombre" defaultValue={vitrina?.atencion_nombre ?? ''} maxLength={30} placeholder="Ej: Entrega del equipo, Corte, Clase" />
+            </label>
+            <label className={ui.field}>
+              Cuánto dura
+              <select className={s.select} name="atencion_min" defaultValue={String(vitrina?.atencion_min ?? 60)} style={{ minHeight: 52 }}>
+                {DURACIONES.map((d) => (
+                  <option key={d.min} value={d.min}>
+                    {d.texto}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className={ui.field}>
+            <span>
+              Comentario <span className={ui.hint}>(opcional)</span>
+            </span>
+            <textarea
+              className={`${ui.input} ${s.textarea}`}
+              name="atencion_nota"
+              defaultValue={vitrina?.atencion_nota ?? ''}
+              maxLength={200}
+              placeholder="Ej: La reparación toma 24 horas hábiles según el equipo."
+            />
+          </label>
+          <span className={ui.hint}>Con esto armamos las horas que ven tus vecinos al agendar.</span>
+        </div>
+      )}
       {aviso && (
         <p className={aviso.ok ? s.ok : s.error} role="status">
           {aviso.texto}
@@ -263,6 +363,23 @@ function FormVitrina({ vitrina, onGuardada }: { vitrina: VitrinaFila | null; onG
   )
 }
 
+const DURACIONES = [
+  { min: 15, texto: '15 minutos' },
+  { min: 30, texto: '30 minutos' },
+  { min: 45, texto: '45 minutos' },
+  { min: 60, texto: '1 hora' },
+  { min: 90, texto: '1 hora y media' },
+  { min: 120, texto: '2 horas' },
+  { min: 180, texto: '3 horas' },
+  { min: 240, texto: '4 horas' },
+]
+
+const FRANJAS = [
+  { nombre: 'Mañana', desde: '08:00', hasta: '12:00' },
+  { nombre: 'Tarde', desde: '12:00', hasta: '19:00' },
+  { nombre: 'Noche', desde: '19:00', hasta: '23:00' },
+]
+
 const ESTADOS: { id: EstadoOferta; label: string }[] = [
   { id: 'disponible', label: 'Hay' },
   { id: 'agotado_hoy', label: 'Se acabó hoy' },
@@ -274,6 +391,9 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
   const [archivo, setArchivo] = useState<File | null>(null)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
+  const [promo, setPromo] = useState(false)
+  const [cuando, setCuando] = useState<'siempre' | 'horario'>('siempre')
+  const [franja, setFranja] = useState<Horario>({ dias: [1, 2, 3, 4, 5, 6], desde: '12:00', hasta: '19:00' })
 
   const recargar = () => misPublicaciones(vitrina.id).then(setLista, () => setError('No pudimos cargar tus publicaciones.'))
   useEffect(() => {
@@ -297,16 +417,27 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
         const lista = await comprimirFoto(archivo)
         foto = await subirFoto('fotos', carpeta, lista.blob, lista.extension)
       }
+      const stockTxt = String(f.get('stock') ?? '').replace(/\D/g, '')
+      const desde = String(f.get('publicar_desde') ?? '')
       await crearPublicacion({
         vitrina_id: vitrina.id,
         tipo: vitrina.tipo === 'servicio' ? 'servicio' : 'producto',
         nombre,
+        descripcion: String(f.get('descripcion') ?? '').trim() || null,
         precio: precioTipo === 'a_convenir' || !precioTxt ? null : Number(precioTxt),
         precio_tipo: precioTipo,
         foto,
+        stock: vitrina.tipo === 'venta' && stockTxt ? Number(stockTxt) : null,
+        es_promo: promo,
+        promo_nota: promo ? String(f.get('promo_nota') ?? '').trim() || null : null,
+        modo: cuando,
+        horario: cuando === 'horario' ? { ...franja, dias: [...franja.dias].sort() } : null,
+        publicar_desde: desde ? new Date(desde).toISOString() : null,
       })
       form.reset()
       setArchivo(null)
+      setPromo(false)
+      setCuando('siempre')
       await recargar()
     } catch {
       setError('No pudimos guardar la publicación. Prueba de nuevo.')
@@ -346,6 +477,14 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
               <span className={s.itemTexto}>
                 <strong>{p.nombre}</strong>
                 <span className={ui.hint}>{p.precio != null ? (p.precio_tipo === 'desde' ? `Desde ${clp(p.precio)}` : clp(p.precio)) : 'A convenir'}</span>
+                <span className={s.etiquetas}>
+                  {p.es_promo && <span className={s.etiqueta}>Promo{p.promo_nota ? `: ${p.promo_nota}` : ''}</span>}
+                  {p.stock != null && <span className={s.etiqueta}>Stock: {p.stock}</span>}
+                  {p.modo === 'horario' && p.horario && <span className={s.etiqueta}>{describirHorario(p.horario)}</span>}
+                  {p.publicar_desde && new Date(p.publicar_desde) > new Date() && (
+                    <span className={s.etiqueta}>Se muestra desde el {new Date(p.publicar_desde).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                  )}
+                </span>
               </span>
               <select className={s.select} aria-label={`Estado de ${p.nombre}`} value={p.estado} onChange={(e) => estado(p, e.target.value as EstadoOferta)}>
                 {ESTADOS.map((x) => (
@@ -382,6 +521,88 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
             </select>
           </label>
         </div>
+        <label className={ui.field}>
+          <span>
+            Detalle <span className={ui.hint}>(opcional)</span>
+          </span>
+          <input className={ui.input} name="descripcion" maxLength={300} placeholder={vitrina.tipo === 'servicio' ? 'Ej: incluye limpieza interna' : 'Ej: horneadas el mismo día'} />
+        </label>
+        {vitrina.tipo === 'venta' && (
+          <label className={ui.field}>
+            <span>
+              Stock <span className={ui.hint}>(opcional, déjalo vacío si no llevas inventario)</span>
+            </span>
+            <input className={ui.input} name="stock" inputMode="numeric" placeholder="Ej: 12" />
+          </label>
+        )}
+        <label className={s.check}>
+          <input type="checkbox" checked={promo} onChange={(e) => setPromo(e.target.checked)} />
+          <span>Es una promoción</span>
+        </label>
+        {promo && (
+          <label className={ui.field}>
+            Texto de la promo
+            <input className={ui.input} name="promo_nota" maxLength={60} placeholder="Ej: 2 por $4.000" />
+          </label>
+        )}
+        <div className={ui.field}>
+          ¿Cuándo se muestra?
+          <div className={s.opciones}>
+            <button type="button" className={s.opcion} aria-pressed={cuando === 'siempre'} onClick={() => setCuando('siempre')}>
+              Siempre
+            </button>
+            <button type="button" className={s.opcion} aria-pressed={cuando === 'horario'} onClick={() => setCuando('horario')}>
+              En un horario
+            </button>
+          </div>
+        </div>
+        {cuando === 'horario' && (
+          <div className={s.bloque} style={{ borderTop: 0, paddingTop: 0 }}>
+            <div className={s.chips} role="group" aria-label="Momento del día">
+              {FRANJAS.map((fr) => (
+                <button
+                  key={fr.nombre}
+                  type="button"
+                  className={s.chip}
+                  aria-pressed={franja.desde === fr.desde && franja.hasta === fr.hasta}
+                  onClick={() => setFranja({ ...franja, desde: fr.desde, hasta: fr.hasta })}
+                >
+                  {fr.nombre}
+                </button>
+              ))}
+            </div>
+            <div className={s.chips} role="group" aria-label="Días">
+              {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={s.chip}
+                  aria-pressed={franja.dias.includes(d)}
+                  onClick={() => setFranja({ ...franja, dias: franja.dias.includes(d) ? franja.dias.filter((x) => x !== d) : [...franja.dias, d] })}
+                >
+                  {DIAS_CORTOS[d]}
+                </button>
+              ))}
+            </div>
+            <div className={s.fila}>
+              <label className={ui.field}>
+                Desde
+                <input className={ui.input} type="time" value={franja.desde} onChange={(e) => setFranja({ ...franja, desde: e.target.value })} />
+              </label>
+              <label className={ui.field}>
+                Hasta
+                <input className={ui.input} type="time" value={franja.hasta} onChange={(e) => setFranja({ ...franja, hasta: e.target.value })} />
+              </label>
+            </div>
+            <span className={ui.hint}>Fuera de ese horario tus vecinos lo ven como «vuelve a las…».</span>
+          </div>
+        )}
+        <label className={ui.field}>
+          <span>
+            Publicar desde <span className={ui.hint}>(opcional, para programar el lanzamiento)</span>
+          </span>
+          <input className={ui.input} type="datetime-local" name="publicar_desde" />
+        </label>
         <label className={s.archivo}>
           <input type="file" accept="image/*" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
           <span className={s.archivoBtn}>

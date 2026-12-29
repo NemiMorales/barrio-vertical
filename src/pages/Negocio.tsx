@@ -1,22 +1,58 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router'
-import { DemoBanner, Disponibilidad, Footer, TopBar } from '../components/Bits'
+import { Link, useParams } from 'react-router'
+import { Disponibilidad, Footer, TopBar } from '../components/Bits'
 import { Fachada } from '../components/Fachada'
 import { Icon } from '../components/Icon'
 import { Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
-import { getNegocioBySlug, listOfertas } from '../data/api'
+import { getNegocioBySlug, listOfertas, miPerfil } from '../data/api'
 import type { Negocio, Oferta, Vecino } from '../data/types'
 import { useData } from '../data/useData'
 import { clp, precioTexto } from '../lib/format'
 import { DIAS_CORTOS, DIAS_LARGOS, describirHorario, estadoVisible } from '../lib/horario'
+import { feriado } from '../lib/festivos'
 import { useStoredState } from '../lib/storage'
+import { useSesion } from '../lib/supabase'
 import { useNow } from '../lib/useNow'
 import { type Comprador, mensajePedido, mensajeReserva, waLink } from '../lib/whatsapp'
 import NotFound from './NotFound'
 import s from './Negocio.module.css'
 
 export default function NegocioPage() {
+  const sesion = useSesion()
+  const [conPerfil, setConPerfil] = useState<boolean | undefined>(undefined)
+  useEffect(() => {
+    if (sesion) miPerfil().then((p) => setConPerfil(Boolean(p)), () => setConPerfil(false))
+  }, [sesion])
+
+  if (sesion === undefined || (sesion && conPerfil === undefined)) return <div className={ui.page} />
+  if (!sesion || !conPerfil) return <Puerta conSesion={Boolean(sesion)} />
+  return <Puesto />
+}
+
+/** Para comprar hay que entrar con Google y tener perfil (código del edificio). */
+function Puerta({ conSesion }: { conSesion: boolean }) {
+  return (
+    <div className={ui.page} data-theme="plataforma">
+      <main className={ui.wrap} style={{ padding: '48px 0', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 560 }}>
+        <h1 className={ui.h2} style={{ fontSize: 34 }}>
+          {conSesion ? 'Te falta un paso para comprar' : 'Entra para ver este puesto'}
+        </h1>
+        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5 }}>
+          {conSesion
+            ? 'Cuéntanos si vienes a comprar y escribe el código de tu edificio.'
+            : 'Los puestos de Barrio Vertical son para los vecinos del edificio. Entra con Google y el código de tu edificio.'}
+        </p>
+        <Link to={conSesion ? '/perfil' : '/entrar'} className={ui.bigBtn} style={{ alignSelf: 'flex-start' }}>
+          {conSesion ? 'Completar mi perfil' : 'Entrar'}
+        </Link>
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+function Puesto() {
   const { slug = '' } = useParams()
   const state = useData(async () => {
     const negocio = await getNegocioBySlug(slug)
@@ -142,7 +178,7 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
               <Icon name="minus" />
             </button>
             <span aria-live="polite">{q}</span>
-            <button type="button" onClick={() => setQty(o.id, q + 1)} aria-label={`Agregar uno de ${o.nombre}`}>
+            <button type="button" onClick={() => setQty(o.id, q + 1)} disabled={o.stock != null && q >= o.stock} aria-label={`Agregar uno de ${o.nombre}`}>
               <Icon name="plus" />
             </button>
           </span>
@@ -174,7 +210,11 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
                   {o.precio != null && <span className={s.promoPrecio}>{clp(o.precio)}</span>}
                 </div>
                 {e.puedePedir ? (
-                  <button type="button" className={s.promoBtn} onClick={() => setQty(o.id, (cart[o.id] ?? 0) + 1)}>
+                  <button
+                    type="button"
+                    className={s.promoBtn}
+                    onClick={() => setQty(o.id, Math.min((cart[o.id] ?? 0) + 1, o.stock ?? Infinity))}
+                  >
                     <Icon name="plus" size={18} strokeWidth={2.4} /> Agregar
                   </button>
                 ) : (
@@ -208,6 +248,7 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
               <h2 className={ui.h2}>Sobre la tienda</h2>
             </div>
             <p className={s.about}>{negocio.descripcion}</p>
+            <p className={ui.meta}>{textoAtencion(negocio)}</p>
           </section>
         </div>
 
@@ -287,14 +328,17 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
 
 /* ───────────────────────── Servicio (con agenda) ───────────────────────── */
 
-const HORAS = ['10:00', '11:00', '12:00', '18:00', '19:00', '20:00']
-
-/** Ocupado "de mentira" pero estable: en la versión real viene del Google Calendar del vecino. */
-function ocupado(seed: string): boolean {
-  let h = 0
-  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return h % 3 === 0
+function textoAtencion(n: Negocio): string {
+  const dias = describirHorario({ dias: n.dias, desde: n.horaDesde ?? '', hasta: n.horaHasta ?? '' })
+  const base = n.horaDesde && n.horaHasta ? dias : dias.split(' · ')[0]
+  return `Atiende: ${base}${n.atiendeFestivos ? '' : ' · no atiende festivos'}`
 }
+
+const aMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
+}
+const aHora = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
 function Servicio({ negocio, vecino, ofertas }: Props) {
   const now = useNow()
@@ -302,28 +346,37 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
   const [servicioId, setServicioId] = useState(ofertas[0]?.id)
   const dias = useMemo(() => {
     const out: Date[] = []
-    for (let i = 0; out.length < 6 && i < 10; i++) {
+    for (let i = 0; out.length < 6 && i < 21; i++) {
       const d = new Date(now)
       d.setDate(now.getDate() + i)
       d.setHours(0, 0, 0, 0)
-      if (d.getDay() !== 0) out.push(d)
+      if (!negocio.dias.includes(d.getDay())) continue
+      if (!negocio.atiendeFestivos && feriado(d)) continue
+      out.push(d)
     }
     return out
-  }, [now])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now.toDateString(), negocio.dias, negocio.atiendeFestivos])
   const [diaIdx, setDiaIdx] = useState(0)
   const [hora, setHora] = useState<string | null>(null)
 
-  const dia = dias[diaIdx]
-  const slots = HORAS.map((h) => {
-    const [hh, mm] = h.split(':').map(Number)
-    const t = new Date(dia)
-    t.setHours(hh, mm)
-    const pasado = t.getTime() < now.getTime() + 60 * 60 * 1000
-    return { h, libre: !pasado && !ocupado(`${negocio.id}${dia.toDateString()}${h}`) }
-  })
+  const dia = dias[Math.min(diaIdx, dias.length - 1)]
+  const paso = negocio.atencionMin ?? 60
+  const inicio = aMin(negocio.horaDesde ?? '10:00')
+  const fin = aMin(negocio.horaHasta ?? '19:00')
+  const slots: { h: string; libre: boolean }[] = []
+  if (dia) {
+    for (let m = inicio; m + paso <= fin && slots.length < 24; m += paso) {
+      const t = new Date(dia)
+      t.setHours(Math.floor(m / 60), m % 60)
+      slots.push({ h: aHora(m), libre: t.getTime() >= now.getTime() + 60 * 60 * 1000 })
+    }
+  }
+  const nombreAtencion = negocio.atencionNombre || 'Atención'
+  const duracion = paso >= 60 ? `${paso / 60 === 1 ? '1 hora' : `${String(paso / 60).replace('.', ',')} horas`}` : `${paso} minutos`
 
   const servicio = ofertas.find((o) => o.id === servicioId)
-  const cuando = hora ? `${DIAS_LARGOS[dia.getDay()]} ${dia.getDate()} a las ${hora}` : ''
+  const cuando = hora && dia ? `${DIAS_LARGOS[dia.getDay()]} ${dia.getDate()} a las ${hora} (${nombreAtencion.toLowerCase()}, ${duracion})` : ''
   const vendedor = vecino?.nombre ?? negocio.nombre
   const mensaje = servicio && hora ? mensajeReserva(vendedor, comprador, `${servicio.nombre} (${precioTexto(servicio)})`, cuando) : ''
 
@@ -374,7 +427,7 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
               <h2 className={ui.h2}>Sobre mí</h2>
             </div>
             <p className={s.about}>{negocio.descripcion}</p>
-            <DemoBanner>Demo: las horas ocupadas son de ejemplo. En la versión real se leen del Google Calendar de cada vecino.</DemoBanner>
+            <p className={ui.meta}>{textoAtencion(negocio)}</p>
           </section>
         </div>
 
@@ -385,10 +438,11 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
             </span>
             <div className={s.panelBody}>
               <div>
-                <h2 className={ui.h2}>Agenda una hora</h2>
+                <h2 className={ui.h2}>Agenda: {nombreAtencion.toLowerCase()}</h2>
                 <span className={s.calNote}>
-                  <Icon name="calendar" size={14} /> Solo ves las horas libres
+                  <Icon name="calendar" size={14} /> Dura {duracion}
                 </span>
+                {negocio.atencionNota && <p className={ui.hint} style={{ margin: '8px 0 0' }}>{negocio.atencionNota}</p>}
               </div>
 
               <div className={s.days} role="radiogroup" aria-label="Día">
@@ -426,11 +480,12 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
                   </button>
                 ))}
               </div>
-              {slots.every((sl) => !sl.libre) && <p className={ui.hint}>Este día no quedan horas. Prueba otro.</p>}
+              {dia && slots.every((sl) => !sl.libre) && <p className={ui.hint}>Este día no quedan horas. Prueba otro.</p>}
+              {!dia && <p className={ui.hint}>Este puesto no tiene días de atención en las próximas semanas.</p>}
 
               <CompradorFields value={comprador} onChange={setComprador} />
 
-              {mensaje ? (
+              {mensaje && dia ? (
                 <a className={ui.bigBtn} href={waLink(negocio.whatsapp, mensaje)} target="_blank" rel="noreferrer">
                   <Icon name="whatsapp" /> Reservar {DIAS_CORTOS[dia.getDay()]} {dia.getDate()}, {hora}
                 </a>

@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { Footer } from '../components/Bits'
 import { Icon, type IconName } from '../components/Icon'
 import { Edificio, Ilus, Tira } from '../components/Ilus'
 import ui from '../components/ui.module.css'
-import { listVitrinasPublicas } from '../data/api'
+import { listVitrinasPublicas, miPerfil } from '../data/api'
 import { estiloInfo } from '../data/estilos'
 import type { Negocio } from '../data/types'
 import { useData } from '../data/useData'
+import { useSesion } from '../lib/supabase'
 import s from './Inicio.module.css'
 
 const SERVICIOS: { icono: IconName; titulo: string; texto: string }[] = [
@@ -71,9 +72,17 @@ const PLANES = [
 ]
 
 export default function Inicio() {
-  const vitrinas = useData(() => listVitrinasPublicas(), [])
+  const sesion = useSesion()
+  const [gustos, setGustos] = useState<string[]>([])
+  useEffect(() => {
+    if (sesion) miPerfil().then((p) => setGustos(p?.gustos ?? []), () => setGustos([]))
+  }, [sesion])
+  const vitrinas = useData(() => listVitrinasPublicas(), [sesion?.user.id])
   const [filtro, setFiltro] = useState<Filtro | null>(null)
-  const todas = vitrinas.status === 'ok' ? vitrinas.data : []
+  // Lo que le gusta a cada comprador aparece primero
+  const todas = (vitrinas.status === 'ok' ? vitrinas.data : [])
+    .slice()
+    .sort((a, b) => Number(gustos.includes(b.categoriaId)) - Number(gustos.includes(a.categoriaId)))
   const lista = todas.filter((n) => pasaFiltro(n, filtro))
 
   return (
@@ -130,6 +139,20 @@ export default function Inicio() {
             ))}
           </ol>
         </section>
+
+        {sesion === null && (
+          <section className={s.seccion}>
+            <div className={s.precio} style={{ background: 'var(--primary)' }}>
+              <div className={s.precioTexto}>
+                <h2 className={s.h2Claro}>Entra para ver los puestos del edificio</h2>
+                <p className={s.precioSub}>Para comprar entras con Google y el código de tu edificio. Así solo los vecinos ven los puestos.</p>
+              </div>
+              <Link to="/entrar" className={s.precioBtn}>
+                Entrar
+              </Link>
+            </div>
+          </section>
+        )}
 
         {todas.length > 0 && (
           <section id="vitrinas" className={s.seccion}>

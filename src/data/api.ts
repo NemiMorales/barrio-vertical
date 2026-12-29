@@ -21,11 +21,34 @@ export interface VitrinaFila {
   portada: string | null
   visible: boolean
   aprobada: boolean
+  dias: number[]
+  hora_desde: string | null
+  hora_hasta: string | null
+  atiende_festivos: boolean
+  atencion_nombre: string | null
+  atencion_min: number | null
+  atencion_nota: string | null
 }
 
 export type VitrinaEditable = Pick<
   VitrinaFila,
-  'slug' | 'nombre' | 'tipo' | 'categoria' | 'eslogan' | 'bajada' | 'descripcion' | 'estilo' | 'whatsapp' | 'instagram'
+  | 'slug'
+  | 'nombre'
+  | 'tipo'
+  | 'categoria'
+  | 'eslogan'
+  | 'bajada'
+  | 'descripcion'
+  | 'estilo'
+  | 'whatsapp'
+  | 'instagram'
+  | 'dias'
+  | 'hora_desde'
+  | 'hora_hasta'
+  | 'atiende_festivos'
+  | 'atencion_nombre'
+  | 'atencion_min'
+  | 'atencion_nota'
 >
 
 export interface PublicacionFila {
@@ -46,15 +69,32 @@ export interface PublicacionFila {
   es_promo: boolean
   promo_nota: string | null
   orden: number
+  stock: number | null
+  publicar_desde: string | null
 }
 
-export type NuevaPublicacion = Pick<PublicacionFila, 'vitrina_id' | 'tipo' | 'nombre' | 'precio' | 'precio_tipo' | 'foto'>
+export type NuevaPublicacion = Pick<
+  PublicacionFila,
+  | 'vitrina_id'
+  | 'tipo'
+  | 'nombre'
+  | 'descripcion'
+  | 'precio'
+  | 'precio_tipo'
+  | 'foto'
+  | 'stock'
+  | 'es_promo'
+  | 'promo_nota'
+  | 'modo'
+  | 'horario'
+  | 'publicar_desde'
+>
 
 /** Slugs que la web usa para sus propias páginas. */
-export const SLUGS_RESERVADOS = ['panel', 'cuenta', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api']
+export const SLUGS_RESERVADOS = ['panel', 'cuenta', 'perfil', 'entrar', 'privacidad', 'quiero-mi-vitrina', 'como-vender', 'admin', 'api']
 
 const COLUMNAS_VITRINA =
-  'id, owner_id, slug, nombre, tipo, categoria, eslogan, bajada, descripcion, datos, estilo, ilus, whatsapp, instagram, portada, visible, aprobada'
+  'id, owner_id, slug, nombre, tipo, categoria, eslogan, bajada, descripcion, datos, estilo, ilus, whatsapp, instagram, portada, visible, aprobada, dias, hora_desde, hora_hasta, atiende_festivos, atencion_nombre, atencion_min, atencion_nota'
 
 const hoy = () => new Date().toISOString().slice(0, 10)
 
@@ -86,6 +126,13 @@ export function aNegocio(v: VitrinaFila): Negocio {
     whatsappAfuera: true,
     redes: v.instagram ? { instagram: v.instagram } : {},
     activoHasta: '',
+    dias: v.dias ?? [1, 2, 3, 4, 5, 6],
+    horaDesde: v.hora_desde ?? undefined,
+    horaHasta: v.hora_hasta ?? undefined,
+    atiendeFestivos: v.atiende_festivos ?? false,
+    atencionNombre: v.atencion_nombre ?? undefined,
+    atencionMin: v.atencion_min ?? undefined,
+    atencionNota: v.atencion_nota ?? undefined,
   }
 }
 
@@ -108,6 +155,7 @@ export function aOferta(p: PublicacionFila, estilo: Estilo): Oferta {
     estado,
     esPromo: p.es_promo,
     promoNota: p.promo_nota ?? undefined,
+    stock: p.stock,
   }
 }
 
@@ -130,7 +178,13 @@ export async function getNegocioBySlug(slug: string): Promise<Negocio | undefine
 }
 
 export async function listOfertas(negocio: Pick<Negocio, 'id' | 'estilo'>): Promise<Oferta[]> {
-  const { data, error } = await supabase.from('publicaciones').select('*').eq('vitrina_id', negocio.id).order('orden').order('creada_en')
+  const { data, error } = await supabase
+    .from('publicaciones')
+    .select('*')
+    .eq('vitrina_id', negocio.id)
+    .or(`publicar_desde.is.null,publicar_desde.lte.${new Date().toISOString()}`)
+    .order('orden')
+    .order('creada_en')
   falla(error)
   return (data as PublicacionFila[]).map((p) => aOferta(p, negocio.estilo))
 }
@@ -252,4 +306,55 @@ export async function eliminarMiCuenta(carpeta: string): Promise<void> {
   const { error } = await supabase.rpc('eliminar_mi_cuenta')
   falla(error)
   await supabase.auth.signOut({ scope: 'local' })
+}
+
+/* ───────────── Perfil (comprador o vendedor) ───────────── */
+
+export interface Perfil {
+  id: string
+  rol: 'comprador' | 'vendedor'
+  nombre: string | null
+  torre: string | null
+  gustos: string[]
+  color: Estilo
+  tutorial_visto: boolean
+}
+
+export async function miPerfil(): Promise<Perfil | null> {
+  const { data, error } = await supabase.from('perfiles').select('id, rol, nombre, torre, gustos, color, tutorial_visto').maybeSingle()
+  falla(error)
+  return (data as Perfil | null) ?? null
+}
+
+export type CambiosPerfil = Partial<Pick<Perfil, 'nombre' | 'torre' | 'gustos' | 'color' | 'tutorial_visto'>>
+
+export async function actualizarPerfil(id: string, p: CambiosPerfil): Promise<Perfil> {
+  const { data, error } = await supabase.from('perfiles').update(p).eq('id', id).select('id, rol, nombre, torre, gustos, color, tutorial_visto').single()
+  falla(error)
+  return data as Perfil
+}
+
+export interface NuevoPerfil {
+  rol: Perfil['rol']
+  codigo?: string
+  nombre?: string
+  torre?: string
+  gustos?: string[]
+  color?: Estilo
+}
+
+/** Crea el perfil. Vendedor: correo autorizado. Comprador: código del edificio. */
+export async function crearMiPerfil(p: NuevoPerfil): Promise<void> {
+  const { error } = await supabase.rpc('crear_mi_perfil', {
+    p_rol: p.rol,
+    p_codigo: p.codigo ?? null,
+    p_nombre: p.nombre ?? null,
+    p_torre: p.torre ?? null,
+    p_gustos: p.gustos ?? [],
+    p_color: p.color ?? 'horno',
+  })
+  if (!error) return
+  if (/codigo_invalido/.test(error.message)) throw new Error('codigo_invalido')
+  if (/no_autorizado/.test(error.message)) throw new Error('no_autorizado')
+  throw new Error(error.message)
 }

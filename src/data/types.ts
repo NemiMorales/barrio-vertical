@@ -80,6 +80,15 @@ export interface Negocio {
   whatsappAfuera: boolean
   redes: Redes
   activoHasta: string
+  /** Días que atiende: 0 = domingo … 6 = sábado */
+  dias: number[]
+  horaDesde?: string
+  horaHasta?: string
+  atiendeFestivos: boolean
+  /** Servicios: cómo se llama la cita (Entrega, Atención, Clase) y cuánto dura */
+  atencionNombre?: string
+  atencionMin?: number
+  atencionNota?: string
 }
 
 export interface Horario {
@@ -106,6 +115,8 @@ export interface Oferta {
   estado: EstadoOferta
   esPromo?: boolean
   promoNota?: string
+  /** null o undefined: sin inventario */
+  stock?: number | null
 }
 
 export interface Aviso {

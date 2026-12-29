@@ -43,9 +43,10 @@ export default function Entrar() {
       <main className={`${ui.wrap} ${s.main}`}>
         <div className={s.columnas}>
           <section className={s.tarjeta}>
-            <h1 className={s.titulo}>Entra a tu panel</h1>
+            <h1 className={s.titulo}>Entra a Barrio Vertical</h1>
             <p className={s.bajada} style={{ margin: 0 }}>
-              Para quienes ya tienen su vitrina. Entras con tu cuenta de Google, sin crear otra clave.
+              Entras con tu cuenta de Google, sin crear otra clave. Para comprar te pedimos el código de tu edificio; para vender, que tu correo esté
+              autorizado.
             </p>
             <button type="button" className={s.google} onClick={entrar} disabled={yendo || !supabaseListo}>
               <Icon name="user" /> {yendo ? 'Abriendo Google…' : 'Continuar con Google'}
