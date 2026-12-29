@@ -42,7 +42,7 @@ export function ListaPuestos({ titulo, siVacio }: { titulo: string; siVacio?: st
     return (
       <section id="vitrinas" className={s.seccion}>
         <h2 className={s.h2}>{titulo}</h2>
-        <p className={s.texto}>{vitrinas.status === 'loading' ? 'Cargando los puestos…' : siVacio}</p>
+        <p className={s.texto}>{vitrinas.status === 'loading' ? 'Cargando las vitrinas…' : siVacio}</p>
       </section>
     )
   }
@@ -50,14 +50,14 @@ export function ListaPuestos({ titulo, siVacio }: { titulo: string; siVacio?: st
   return (
     <section id="vitrinas" className={s.seccion}>
       <h2 className={s.h2}>{titulo}</h2>
-      <div className={s.filtros} role="group" aria-label="Filtrar puestos">
+      <div className={s.filtros} role="group" aria-label="Filtrar vitrinas">
         {FILTROS.map((f) => (
           <button key={f.id} type="button" className={s.filtro} aria-pressed={filtro === f.id} onClick={() => setFiltro(filtro === f.id ? null : f.id)}>
             <Icon name={f.icono} size={20} /> {f.label}
           </button>
         ))}
       </div>
-      {lista.length === 0 && <p className={s.texto}>No hay puestos en esta categoría todavía.</p>}
+      {lista.length === 0 && <p className={s.texto}>No hay vitrinas en esta categoría todavía.</p>}
       <div className={s.puestos}>
         {lista.map((n) => {
           const e = estiloInfo(n.estilo)

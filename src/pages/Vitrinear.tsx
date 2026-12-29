@@ -26,7 +26,7 @@ export default function Vitrinear() {
           <section className={s.tarjeta} style={{ maxWidth: 640, margin: '24px auto 0' }}>
             <h1 className={s.titulo}>Entra para vitrinear</h1>
             <p className={ui.hint} style={{ fontSize: 16, margin: 0 }}>
-              Los puestos solo los ven los vecinos del edificio. Entras con Google y, la primera vez, con el código de tu edificio.
+              Las vitrinas solo las ven los vecinos del edificio. Entras con Google y, la primera vez, con el código de tu edificio.
             </p>
             <Link to="/entrar" className={ui.bigBtn} style={{ alignSelf: 'flex-start' }}>
               Entrar con Google
@@ -36,8 +36,8 @@ export default function Vitrinear() {
         {sesion && perfil === null && <ElegirRol userId={sesion.user.id} onListo={cargar} />}
         {sesion && perfil && (
           <ListaPuestos
-            titulo={perfil.nombre ? `Hola, ${perfil.nombre}. Esto hay en el edificio` : 'Esto hay en el edificio'}
-            siVacio="Todavía no hay puestos a la vista. Vuelve pronto."
+            titulo={perfil.nombre ? `Hola, ${perfil.nombre}. Estas son las vitrinas del edificio` : 'Las vitrinas del edificio'}
+            siVacio="Todavía no hay vitrinas a la vista. Vuelve pronto."
           />
         )}
         {sesion && perfil === undefined && <p className={ui.hint}>Cargando…</p>}

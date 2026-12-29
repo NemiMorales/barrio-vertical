@@ -52,10 +52,10 @@ export default function MiPerfil() {
       <div className={s.columnas}>
         <EditarPerfil perfil={perfil} onGuardado={setPerfil} />
         <aside className={s.lateral}>
-          <h2 className={s.h2}>Puestos para ti</h2>
+          <h2 className={s.h2}>Vitrinas para ti</h2>
           {paraTi.length === 0 ? (
             <p className={ui.hint} style={{ margin: 0, fontSize: 16 }}>
-              {perfil.gustos.length ? 'Todavía no hay puestos de lo que te gusta. Te los mostramos apenas aparezcan.' : 'Marca lo que te gusta y te mostramos esos puestos primero.'}
+              {perfil.gustos.length ? 'Todavía no hay vitrinas de lo que te gusta. Te los mostramos apenas aparezcan.' : 'Marca lo que te gusta y te mostramos esas vitrinas primero.'}
             </p>
           ) : (
             <ul className={s.lista}>
@@ -70,7 +70,7 @@ export default function MiPerfil() {
             </ul>
           )}
           <Link to="/" className={ui.bigBtnOutline}>
-            Ver todos los puestos
+            Ver todas las vitrinas
           </Link>
           <Link to="/cuenta" className={s.link}>
             Mi cuenta y mis datos

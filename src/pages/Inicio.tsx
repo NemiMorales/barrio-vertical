@@ -114,8 +114,8 @@ export default function Inicio() {
           <section className={s.seccion}>
             <div className={s.precio} style={{ background: 'var(--primary)' }}>
               <div className={s.precioTexto}>
-                <h2 className={s.h2Claro}>Entra para ver los puestos del edificio</h2>
-                <p className={s.precioSub}>Para vitrinear entras con Google y el código de tu edificio. Así solo los vecinos ven los puestos.</p>
+                <h2 className={s.h2Claro}>Vitrinea sin salir de tu depto</h2>
+                <p className={s.precioSub}>Para vitrinear entras con Google y el código de tu edificio. Así solo los vecinos ven las vitrinas.</p>
               </div>
               <Link to="/vitrinear" className={s.precioBtn}>
                 Quiero vitrinear
@@ -160,7 +160,7 @@ export default function Inicio() {
             </details>
             <details className={s.pregunta}>
               <summary>¿Necesito cuenta para vitrinear?</summary>
-              <p>Sí. Entras con Google y el código de tu edificio, así solo los vecinos ven los puestos. Si tienes un puesto, también puedes vitrinear con la misma cuenta.</p>
+              <p>Sí. Entras con Google y el código de tu edificio, así solo los vecinos ven las vitrinas. Si tienes una vitrina, también puedes vitrinear con la misma cuenta.</p>
             </details>
             <details className={s.pregunta}>
               <summary>¿Cualquiera puede crear una vitrina?</summary>

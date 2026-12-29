@@ -41,7 +41,7 @@ function Puerta({ conSesion }: { conSesion: boolean }) {
         <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5 }}>
           {conSesion
             ? 'Cuéntanos si vienes a comprar y escribe el código de tu edificio.'
-            : 'Los puestos de Barrio Vertical son para los vecinos del edificio. Entra con Google y el código de tu edificio.'}
+            : 'Las vitrinas de Barrio Vertical son para los vecinos del edificio. Entra con Google y el código de tu edificio.'}
         </p>
         <Link to={conSesion ? '/perfil' : '/entrar'} className={ui.bigBtn} style={{ alignSelf: 'flex-start' }}>
           {conSesion ? 'Completar mi perfil' : 'Entrar'}

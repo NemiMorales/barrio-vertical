@@ -44,7 +44,7 @@ export function ElegirRol({ userId, onListo }: { userId: string; onListo: () => 
       <div className={s.roles}>
         <button type="button" className={s.rol} aria-pressed={rol === 'comprador'} onClick={() => setRol('comprador')}>
           <strong>Quiero vitrinear</strong>
-          <span className={ui.hint}>Mirar los puestos del edificio y, si algo te gusta, armar tu pedido o agendar una hora.</span>
+          <span className={ui.hint}>Mirar las vitrinas del edificio y, si algo te gusta, armar tu pedido o agendar una hora.</span>
         </button>
         <button type="button" className={s.rol} aria-pressed={rol === 'vendedor'} onClick={() => setRol('vendedor')}>
           <strong>Quiero mi vitrina</strong>
@@ -150,7 +150,7 @@ export function Gustos({ valor, onCambio }: { valor: string[]; onCambio: (g: str
   const alternar = (id: string) => onCambio(valor.includes(id) ? valor.filter((g) => g !== id) : [...valor, id])
   return (
     <div className={ui.field}>
-      ¿Qué te gusta? <span className={ui.hint}>Te mostramos primero esos puestos.</span>
+      ¿Qué te gusta? <span className={ui.hint}>Te mostramos primero esas vitrinas.</span>
       <div className={s.chips} role="group" aria-label="Lo que te gusta">
         {CATEGORIAS.map((c) => (
           <button key={c.id} type="button" className={s.chip} aria-pressed={valor.includes(c.id)} onClick={() => alternar(c.id)}>
