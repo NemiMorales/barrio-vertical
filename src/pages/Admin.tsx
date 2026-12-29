@@ -3,7 +3,17 @@ import { Link } from 'react-router'
 import { Footer } from '../components/Bits'
 import { Cabecera } from '../components/Cabecera'
 import ui from '../components/ui.module.css'
-import { autorizarSolicitud, listarSolicitudes, rechazarSolicitud, soyAdmin, type SolicitudFila } from '../data/api'
+import {
+  adminPlanes,
+  autorizarSolicitud,
+  listarSolicitudes,
+  PLANES_INFO,
+  rechazarSolicitud,
+  registrarPago,
+  soyAdmin,
+  type PlanAdmin,
+  type SolicitudFila,
+} from '../data/api'
 import { useSesion } from '../lib/supabase'
 import s from './Formulario.module.css'
 
@@ -101,6 +111,7 @@ export default function Admin() {
                 )}
               </>
             )}
+            <Planes />
           </>
         )}
         {sesion && admin === undefined && <p className={ui.hint}>Cargando…</p>}
@@ -150,5 +161,66 @@ function Tarjeta({ sol, ocupada, onDecidir }: { sol: SolicitudFila; ocupada: boo
         </div>
       )}
     </article>
+  )
+}
+
+const fechaCorta = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
+
+/** Plan y prueba de cada vitrina. «Registrar pago» suma el periodo del plan cuando llega la transferencia. */
+function Planes() {
+  const [planes, setPlanes] = useState<PlanAdmin[] | null>(null)
+  const [error, setError] = useState('')
+  const [ocupada, setOcupada] = useState<string | null>(null)
+
+  useEffect(() => {
+    adminPlanes().then(setPlanes, () => setError('No pudimos cargar los planes.'))
+  }, [])
+
+  async function pagar(p: PlanAdmin) {
+    const plan = PLANES_INFO.find((x) => x.id === p.plan)
+    if (!plan || !window.confirm(`¿Registrar el pago de ${plan.precio} (${plan.nombre}) de ${p.nombre}?`)) return
+    setOcupada(p.vitrina_id)
+    try {
+      await registrarPago(p.vitrina_id)
+      setPlanes(await adminPlanes())
+    } catch {
+      setError('No pudimos registrar el pago. Prueba de nuevo.')
+    } finally {
+      setOcupada(null)
+    }
+  }
+
+  return (
+    <>
+      <h2 className={s.h2} style={{ marginTop: 24 }}>Planes de las vitrinas</h2>
+      {error && <p className={s.error}>{error}</p>}
+      {planes === null && !error && <p className={ui.hint}>Cargando…</p>}
+      {planes && planes.length === 0 && <p className={ui.hint}>Todavía no hay vitrinas.</p>}
+      <div className={s.solicitudes}>
+        {(planes ?? []).map((p) => {
+          const plan = PLANES_INFO.find((x) => x.id === p.plan)
+          const enPrueba = p.prueba_hasta && new Date(p.prueba_hasta).getTime() > Date.now()
+          return (
+            <article key={p.vitrina_id} className={s.tarjeta}>
+              <h3 className={s.h2} style={{ margin: 0 }}>{p.nombre}</h3>
+              <dl className={s.datos}>
+                <dt>Correo</dt>
+                <dd>{p.correo ?? '—'}</dd>
+                <dt>Plan</dt>
+                <dd>{plan ? `${plan.nombre} · ${plan.precio}` : 'Sin elegir'}</dd>
+                <dt>Prueba gratis</dt>
+                <dd>{enPrueba ? `hasta el ${fechaCorta(p.prueba_hasta)}` : `terminó el ${fechaCorta(p.prueba_hasta)}`}</dd>
+                <dt>Pagado hasta</dt>
+                <dd>{fechaCorta(p.pagado_hasta)}</dd>
+              </dl>
+              <button type="button" className={ui.bigBtnOutline} disabled={!plan || ocupada === p.vitrina_id} onClick={() => pagar(p)} style={{ alignSelf: 'flex-start' }}>
+                {ocupada === p.vitrina_id ? 'Guardando…' : 'Registrar pago'}
+              </button>
+            </article>
+          )
+        })}
+      </div>
+    </>
   )
 }

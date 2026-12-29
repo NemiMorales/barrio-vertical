@@ -536,3 +536,51 @@
   background: #f3dcd4;
   color: #8a3d22;
 }
+
+/* ── Tu plan ── */
+.prueba {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #e1ebd6;
+  color: #3e5a2e;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.prueba strong {
+  font-size: 17px;
+}
+
+.planesElegir {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.planOpcion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid #d9d3c2;
+  background: #fffdf8;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.planOpcion strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.planOpcion[aria-checked='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}

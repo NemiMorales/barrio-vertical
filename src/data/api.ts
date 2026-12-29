@@ -401,3 +401,69 @@ export async function rechazarSolicitud(id: string): Promise<void> {
   const { error } = await supabase.rpc('rechazar_solicitud', { p_id: id })
   falla(error)
 }
+
+/* ───────────── Planes ───────────── */
+
+export type PlanId = 'mensual' | 'semestral' | 'anual'
+
+export const PLANES_INFO: { id: PlanId; nombre: string; precio: string; nota: string }[] = [
+  { id: 'mensual', nombre: 'Mensual', precio: '$2.500', nota: 'al mes' },
+  { id: 'semestral', nombre: 'Semestral', precio: '$13.500', nota: 'cada 6 meses, 10% menos' },
+  { id: 'anual', nombre: 'Anual', precio: '$25.500', nota: 'al año, 15% menos' },
+]
+
+export interface PlanFila {
+  vitrina_id: string
+  plan: PlanId | null
+  elegido_en: string | null
+  prueba_hasta: string
+  pagado_hasta: string | null
+}
+
+export async function miPlan(vitrinaId: string): Promise<PlanFila | null> {
+  const { data, error } = await supabase
+    .from('planes')
+    .select('vitrina_id, plan, elegido_en, prueba_hasta, pagado_hasta')
+    .eq('vitrina_id', vitrinaId)
+    .maybeSingle()
+  falla(error)
+  return (data as PlanFila | null) ?? null
+}
+
+/** Guarda el plan y manda el correo con los datos para pagar (los datos solo van en el correo). */
+export async function elegirPlan(plan: PlanId): Promise<{ correo: 'enviado' | 'no_enviado' }> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('sin_sesion')
+  const r = await fetch('/api/plan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ plan }),
+  })
+  if (!r.ok) throw new Error('no_guardado')
+  const j = (await r.json()) as { correo?: string }
+  return { correo: j.correo === 'enviado' ? 'enviado' : 'no_enviado' }
+}
+
+export interface PlanAdmin {
+  vitrina_id: string
+  nombre: string
+  slug: string
+  correo: string | null
+  plan: PlanId | null
+  elegido_en: string | null
+  prueba_hasta: string | null
+  pagado_hasta: string | null
+}
+
+export async function adminPlanes(): Promise<PlanAdmin[]> {
+  const { data, error } = await supabase.rpc('admin_planes')
+  falla(error)
+  return (data as PlanAdmin[] | null) ?? []
+}
+
+export async function registrarPago(vitrinaId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('registrar_pago', { p_vitrina: vitrinaId })
+  falla(error)
+  return data as string
+}

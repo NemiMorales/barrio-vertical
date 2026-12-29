@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { Footer } from '../components/Bits'
+import { TuPlan } from '../components/TuPlan'
 import ui from '../components/ui.module.css'
 import {
   borrarMiVitrina,
@@ -114,6 +115,12 @@ export default function Cuenta() {
       </div>
       {error && <p className={s.error} role="alert">{error}</p>}
       {aviso && <p className={s.ok} role="status">{aviso}</p>}
+
+      {vitrina && (
+        <div style={{ marginTop: 16 }}>
+          <TuPlan vitrinaId={vitrina.id} />
+        </div>
+      )}
 
       <div className={s.columnas} style={{ marginTop: 16 }}>
         <section className={s.tarjeta}>
