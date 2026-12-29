@@ -13,10 +13,12 @@ const REDES: { key: keyof Negocio['redes']; icon: IconName; label: (v: string) =
 
 /** La vitrina como fachada de almacén: toldo, letrero con el nombre y mesón con la info. */
 /** Nunca muestra el depto: el único dato de contacto público es el WhatsApp del negocio. */
-export function Fachada({ negocio, vecino }: { negocio: Negocio; vecino?: Vecino }) {
+export function Fachada({ negocio, vecino, atencion }: { negocio: Negocio; vecino?: Vecino; atencion?: string }) {
   const [copiado, setCopiado] = useState(false)
   const host = window.location.host
-  const redes = REDES.filter((r) => negocio.redes[r.key])
+  // Con «Sobre mí», el Instagram va como firma al final del texto en vez de chip
+  const firma = negocio.descripcion && negocio.redes.instagram ? negocio.redes.instagram : null
+  const redes = REDES.filter((r) => negocio.redes[r.key] && !(firma && r.key === 'instagram'))
 
   async function copiar() {
     try {
@@ -45,9 +47,24 @@ export function Fachada({ negocio, vecino }: { negocio: Negocio; vecino?: Vecino
       <div className={s.meson}>
         <span className={s.canto} aria-hidden="true" />
         <div className={s.mesonBody}>
-          <p className={s.eslogan}>{negocio.eslogan}</p>
+          {negocio.eslogan && <p className={s.eslogan}>{negocio.eslogan}</p>}
           <p className={s.bajada}>{negocio.bajada}</p>
-          <div className={s.chips}>
+          {negocio.descripcion && (
+            <div className={s.sobre}>
+              <p>{negocio.descripcion}</p>
+              {firma && (
+                <a className={s.firma} href={`https://instagram.com/${firma}`} target="_blank" rel="noreferrer">
+                  @{firma}
+                </a>
+              )}
+            </div>
+          )}
+          {atencion && (
+            <p className={s.atencion}>
+              <Icon name="clock" size={16} /> {atencion}
+            </p>
+          )}
+          {(negocio.datos.length > 0 || redes.length > 0) && <div className={s.chips}>
             {negocio.datos.map((d) => (
               <span key={d} className={s.chip}>
                 {d}
@@ -58,7 +75,7 @@ export function Fachada({ negocio, vecino }: { negocio: Negocio; vecino?: Vecino
                 <Icon name={r.icon} size={15} /> {r.label(negocio.redes[r.key]!)}
               </a>
             ))}
-          </div>
+          </div>}
           <div className={s.link}>
             <span className={s.linkText}>
               {host}/<strong>{negocio.slug}</strong>

@@ -185,3 +185,44 @@
     font-size: 26px;
   }
 }
+
+/* Sobre mí dentro del mesón, firmado con el Instagram */
+.sobre {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.sobre p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #3f443a;
+  white-space: pre-line;
+}
+
+.firma {
+  align-self: flex-end;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  text-decoration: none;
+}
+
+.firma::before {
+  content: '— ';
+}
+
+.atencion {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}

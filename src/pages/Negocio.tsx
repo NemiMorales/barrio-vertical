@@ -198,7 +198,7 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
       />
       <main className={`${ui.wrap} ${s.layout}`}>
         <div className={s.main}>
-          <Fachada negocio={negocio} vecino={vecino} />
+          <Fachada negocio={negocio} vecino={vecino} atencion={textoAtencion(negocio)} />
 
           {promos.map((o) => {
             const e = estados.get(o.id)!
@@ -224,6 +224,8 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
             )
           })}
 
+          {ofertas.length === 0 && <Estantes />}
+
           {porHorario.length > 0 && (
             <section className={ui.section}>
               <div className={ui.sectionHead}>
@@ -243,13 +245,6 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
             </section>
           )}
 
-          <section className={ui.section}>
-            <div className={ui.sectionHead}>
-              <h2 className={ui.h2}>Sobre la tienda</h2>
-            </div>
-            <p className={s.about}>{negocio.descripcion}</p>
-            <p className={ui.meta}>{textoAtencion(negocio)}</p>
-          </section>
         </div>
 
         <aside className={s.aside} aria-label="Tu pedido">
@@ -287,7 +282,9 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
                 <div className={s.bubble}>{mensaje}</div>
               </div>
 
-              {hayNoDisponible ? (
+              {ofertas.length === 0 ? (
+                <p className={ui.hint}>Cuando {vendedor} suba sus productos, aquí armas tu pedido.</p>
+              ) : hayNoDisponible ? (
                 <>
                   <p className={ui.hint}>Saca lo que ya no hay antes de enviar.</p>
                   <button type="button" className={ui.bigBtn} disabled>
@@ -327,6 +324,21 @@ function Tienda({ negocio, vecino, ofertas }: Props) {
 }
 
 /* ───────────────────────── Servicio (con agenda) ───────────────────────── */
+
+/** Puesto sin nada publicado todavía. */
+function Estantes() {
+  return (
+    <section className={s.estantes}>
+      <span className={s.estantesArte} aria-hidden="true">
+        <Ilus kind="regalo" />
+      </span>
+      <div>
+        <h2 className={ui.h2}>Estoy ordenando los estantes</h2>
+        <p className={ui.meta}>Mi puesto está casi listo. Vuelve en un ratito para ver lo que ofrezco.</p>
+      </div>
+    </section>
+  )
+}
 
 function textoAtencion(n: Negocio): string {
   const dias = describirHorario({ dias: n.dias, desde: n.horaDesde ?? '', hasta: n.horaHasta ?? '' })
@@ -391,8 +403,11 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
       />
       <main className={`${ui.wrap} ${s.layout}`}>
         <div className={s.main}>
-          <Fachada negocio={negocio} vecino={vecino} />
+          <Fachada negocio={negocio} vecino={vecino} atencion={textoAtencion(negocio)} />
 
+          {ofertas.length === 0 ? (
+            <Estantes />
+          ) : (
           <section className={ui.section}>
             <div className={ui.sectionHead}>
               <h2 className={ui.h2}>Servicios</h2>
@@ -421,14 +436,7 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
               ))}
             </div>
           </section>
-
-          <section className={ui.section}>
-            <div className={ui.sectionHead}>
-              <h2 className={ui.h2}>Sobre mí</h2>
-            </div>
-            <p className={s.about}>{negocio.descripcion}</p>
-            <p className={ui.meta}>{textoAtencion(negocio)}</p>
-          </section>
+          )}
         </div>
 
         <aside className={s.aside} aria-label="Agenda">
@@ -445,6 +453,12 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
                 {negocio.atencionNota && <p className={ui.hint} style={{ margin: '8px 0 0' }}>{negocio.atencionNota}</p>}
               </div>
 
+              {ofertas.length === 0 ? (
+                <p className={ui.hint} style={{ margin: 0 }}>
+                  Todavía no hay servicios para agendar. Cuando {vendedor} los suba, aquí eliges día y hora.
+                </p>
+              ) : (
+              <>
               <div className={s.days} role="radiogroup" aria-label="Día">
                 {dias.map((d, i) => (
                   <button
@@ -497,6 +511,8 @@ function Servicio({ negocio, vecino, ofertas }: Props) {
               <span className={ui.hint} style={{ textAlign: 'center' }}>
                 Se envía por WhatsApp para que {vendedor} confirme.
               </span>
+              </>
+              )}
             </div>
           </section>
         </aside>

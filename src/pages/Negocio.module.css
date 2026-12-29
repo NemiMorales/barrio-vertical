@@ -471,3 +471,32 @@
   font-size: 13px;
   line-height: 1.4;
 }
+
+/* Puesto sin publicaciones todavía */
+.estantes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 24px;
+  border: 2px dashed var(--line);
+  background: var(--surface);
+}
+
+.estantes h2 {
+  margin: 0 0 4px;
+}
+
+.estantes p {
+  margin: 0;
+}
+
+.estantesArte {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 18px;
+  background: var(--soft);
+  padding: 8px;
+  box-sizing: border-box;
+}
