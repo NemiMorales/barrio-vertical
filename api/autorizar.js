@@ -33,21 +33,21 @@ function correoHtml(negocio, email) {
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffdf9;border-radius:20px;overflow:hidden">
 <tr>${franjas}</tr>
-<tr><td style="padding:28px 28px 8px">
+<tr><td colspan="8" style="padding:28px 28px 8px">
 <p style="margin:0 0 6px;font-size:13px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;color:#5c6b45">Barrio Vertical</p>
 <h1 style="margin:0;font-family:Georgia,serif;font-size:28px;line-height:1.15;color:#3e4a2e">¡Tu vitrina está autorizada!</h1>
 </td></tr>
-<tr><td style="padding:12px 28px 4px;font-size:16px;line-height:1.55">
+<tr><td colspan="8" style="padding:12px 28px 4px;font-size:16px;line-height:1.55">
 <p style="margin:0 0 14px">Ya puedes armar la vitrina de <strong>${n}</strong> en Barrio Vertical. Apenas la guardes, tus vecinos la van a ver.</p>
 <p style="margin:0 0 18px">Entra con tu cuenta de Google usando este correo: <strong>${e}</strong>. Con otra cuenta no vas a poder crearla.</p>
 </td></tr>
-<tr><td style="padding:4px 28px 24px">
+<tr><td colspan="8" style="padding:4px 28px 24px">
 <a href="${SITIO}/entrar" style="display:inline-block;background:#b4553b;color:#fffdf9;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:999px">Armar mi vitrina</a>
 </td></tr>
-<tr><td style="padding:0 28px 26px;font-size:14px;line-height:1.5;color:#4d5345">
+<tr><td colspan="8" style="padding:0 28px 26px;font-size:14px;line-height:1.5;color:#4d5345">
 <p style="margin:0">Tienes 3 meses gratis por ser de los primeros negocios del edificio. Tu depto nunca aparece en la página: solo se ve tu WhatsApp para pedidos.</p>
 </td></tr>
-<tr><td style="background:#3e4a2e;padding:16px 28px;color:#e9e4d6;font-size:13px">
+<tr><td colspan="8" style="background:#3e4a2e;padding:16px 28px;color:#e9e4d6;font-size:13px">
 Barrio Vertical · un lugar para vitrinear sin salir de tu depto<br>
 <a href="${SITIO}/privacidad" style="color:#f2c45a">Privacidad</a>
 </td></tr>
