@@ -22,6 +22,7 @@ import {
   type Perfil,
   type PublicacionFila,
   type VitrinaFila,
+  confirmarPedido,
   pedidosDeMiVitrina,
   type PedidoWhatsapp,
 } from '../data/api'
@@ -812,15 +813,29 @@ const haceCuanto = (iso: string) => {
 /** Cada vez que alguien aprieta «Pedir por WhatsApp» en tu vitrina. No se guarda quién fue. */
 function PasaronPorTuVitrina({ vitrinaId }: { vitrinaId: string }) {
   const [lista, setLista] = useState<PedidoWhatsapp[] | null>(null)
+  const [ocupado, setOcupado] = useState<string | null>(null)
+  const cargar = () => pedidosDeMiVitrina(vitrinaId).then(setLista, () => setLista([]))
   useEffect(() => {
-    pedidosDeMiVitrina(vitrinaId).then(setLista, () => setLista([]))
+    cargar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vitrinaId])
+
+  async function decidir(p: PedidoWhatsapp, vendido: boolean) {
+    setOcupado(p.id)
+    try {
+      await confirmarPedido(p.id, vendido)
+      await cargar()
+    } finally {
+      setOcupado(null)
+    }
+  }
+
   if (!lista) return null
   return (
-    <section className={s.tarjeta} style={{ marginTop: 16 }}>
+    <section id="pasaron" className={s.tarjeta} style={{ marginTop: 16 }}>
       <h2 className={s.h2}>Pasaron por tu vitrina</h2>
       <p className={ui.hint} style={{ margin: 0 }}>
-        Cada vez que alguien aprieta «Pedir por WhatsApp», aparece acá lo que eligió. No guardamos quién fue: eso lo ves en tu WhatsApp.
+        Cada vez que alguien aprieta «Pedir por WhatsApp», aparece acá lo que eligió y te llega un correo. No guardamos quién fue: eso lo ves en tu WhatsApp. Si se vende, márcalo y se descuenta del stock.
       </p>
       {lista.length === 0 ? (
         <p className={ui.hint} style={{ margin: 0 }}>Todavía nadie ha pedido. Comparte tu link para que te encuentren.</p>
@@ -828,8 +843,24 @@ function PasaronPorTuVitrina({ vitrinaId }: { vitrinaId: string }) {
         <ul className={s.pasaron}>
           {lista.map((p) => (
             <li key={p.id}>
-              <span>{p.resumen}</span>
-              <span className={ui.hint}>{haceCuanto(p.creada_en)}</span>
+              <span className={s.pasaronTexto}>
+                <span>{p.resumen}</span>
+                <span className={ui.hint}>
+                  {haceCuanto(p.creada_en)}
+                  {p.estado === 'vendido' && ' · Vendido'}
+                  {p.estado === 'no_concretado' && ' · No se concretó'}
+                </span>
+              </span>
+              {p.estado === 'pendiente' && (
+                <span className={s.pasaronBotones}>
+                  <button type="button" className={ui.softBtn} disabled={ocupado === p.id} onClick={() => decidir(p, true)}>
+                    {p.items.length > 0 ? 'Se vendió (baja el stock)' : 'Se vendió'}
+                  </button>
+                  <button type="button" className={s.textoBtn} disabled={ocupado === p.id} onClick={() => decidir(p, false)}>
+                    No se concretó
+                  </button>
+                </span>
+              )}
             </li>
           ))}
         </ul>

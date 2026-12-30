@@ -655,3 +655,16 @@
     animation: none;
   }
 }
+
+.pasaronTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pasaronBotones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}

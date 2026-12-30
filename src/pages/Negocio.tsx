@@ -316,7 +316,11 @@ function Tienda({ negocio, vecino, ofertas, afuera = false, conSesion = false, t
                   target="_blank"
                   rel="noreferrer"
                   onClick={() =>
-                    registrarPedidoWhatsapp(negocio.id, count ? lineas.map((l) => `${l.cantidad} × ${l.nombre}`).join(', ') : 'Te escribieron sin armar pedido')
+                    registrarPedidoWhatsapp(
+                      negocio.id,
+                      count ? lineas.map((l) => `${l.cantidad} × ${l.nombre}`).join(', ') : 'Te escribieron sin armar pedido',
+                      lineas.map((l) => ({ id: l.id, cantidad: l.cantidad })),
+                    )
                   }
                 >
                   <Icon name="whatsapp" /> {count ? 'Pedir por WhatsApp' : 'Escribir por WhatsApp'}

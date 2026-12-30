@@ -524,21 +524,38 @@ export async function marcarSoporte(id: string, estado: 'nuevo' | 'resuelto'): P
 /* ───────────── Pedidos por WhatsApp (anónimos) ───────────── */
 
 /** Se llama al apretar «Pedir por WhatsApp». No guarda quién fue. Si falla, no importa: el WhatsApp igual se abre. */
-export function registrarPedidoWhatsapp(vitrinaId: string, resumen: string): void {
-  void supabase.rpc('registrar_pedido_whatsapp', { p_vitrina: vitrinaId, p_resumen: resumen }).then(
-    () => undefined,
-    () => undefined,
-  )
+export function registrarPedidoWhatsapp(vitrinaId: string, resumen: string, items: { id: string; cantidad: number }[] = []): void {
+  void supabase.auth.getSession().then(({ data }) => {
+    const token = data.session?.access_token
+    if (!token) return
+    return fetch('/api/pedido', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ vitrina: vitrinaId, resumen, items }),
+    }).then(
+      () => undefined,
+      () => undefined,
+    )
+  })
 }
 
 export interface PedidoWhatsapp {
   id: string
   resumen: string
   creada_en: string
+  estado: 'pendiente' | 'vendido' | 'no_concretado'
+  items: { id: string; cantidad: number }[]
+}
+
+/** La dueña dice si el pedido se vendió (descuenta el stock) o no se concretó. */
+export async function confirmarPedido(id: string, vendido: boolean): Promise<void> {
+  const { error } = await supabase.rpc('confirmar_pedido', { p_pedido: id, p_vendido: vendido })
+  falla(error)
 }
 
 export async function pedidosDeMiVitrina(vitrinaId: string): Promise<PedidoWhatsapp[]> {
-  const { data, error } = await supabase.from('pedidos_whatsapp').select('id, resumen, creada_en').eq('vitrina_id', vitrinaId).order('creada_en', { ascending: false }).limit(20)
+  const { data, error } = await supabase.from('pedidos_whatsapp').select('id, resumen, creada_en, estado, items').eq('vitrina_id', vitrinaId).order('creada_en', { ascending: false }).limit(20)
   falla(error)
   return data as PedidoWhatsapp[]
 }
