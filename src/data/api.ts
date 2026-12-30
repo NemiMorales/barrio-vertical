@@ -240,6 +240,13 @@ export async function cambiarEstado(id: string, estado: EstadoOferta): Promise<v
   falla(error)
 }
 
+export type CambiosPublicacion = Partial<Pick<PublicacionFila, 'nombre' | 'descripcion' | 'precio' | 'precio_tipo' | 'stock' | 'ilus' | 'es_promo' | 'promo_nota'>>
+
+export async function actualizarPublicacion(id: string, cambios: CambiosPublicacion): Promise<void> {
+  const { error } = await supabase.from('publicaciones').update(cambios).eq('id', id)
+  falla(error)
+}
+
 export async function borrarPublicacion(p: Pick<PublicacionFila, 'id' | 'foto'>): Promise<void> {
   const { error } = await supabase.from('publicaciones').delete().eq('id', p.id)
   falla(error)

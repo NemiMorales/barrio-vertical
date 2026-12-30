@@ -668,3 +668,12 @@
   gap: 6px;
   align-items: center;
 }
+
+.editar {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #d9d3c2;
+}

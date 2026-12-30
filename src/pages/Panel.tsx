@@ -9,6 +9,7 @@ import ui from '../components/ui.module.css'
 import {
   borrarPublicacion,
   cambiarEstado,
+  actualizarPublicacion,
   crearPublicacion,
   actualizarPerfil,
   guardarVitrina,
@@ -499,6 +500,7 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
   const [franja, setFranja] = useState<Horario>({ dias: [1, 2, 3, 4, 5, 6], desde: '12:00', hasta: '19:00' })
   const [icono, setIcono] = useState<IlusKind | null>(null)
   const [guardada, setGuardada] = useState<{ nombre: string; copia: boolean } | null>(null)
+  const [editandoId, setEditandoId] = useState<string | null>(null)
   const nombreRef = useRef<HTMLInputElement>(null)
   const palabra = vitrina.tipo === 'servicio' ? 'servicio' : 'producto'
 
@@ -641,12 +643,27 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
                   </option>
                 ))}
               </select>
+              <button type="button" className={s.textoBtn} onClick={() => setEditandoId(editandoId === p.id ? null : p.id)} aria-expanded={editandoId === p.id}>
+                Editar
+              </button>
               <button type="button" className={s.textoBtn} onClick={() => duplicar(p)} aria-label={`Duplicar ${p.nombre}`}>
                 Duplicar
               </button>
               <button type="button" className={s.quitar} onClick={() => quitar(p)} aria-label={`Borrar ${p.nombre}`}>
                 Borrar
               </button>
+              {editandoId === p.id && (
+                <EditarPublicacion
+                  p={p}
+                  conStock={vitrina.tipo === 'venta'}
+                  onCancelar={() => setEditandoId(null)}
+                  onGuardada={async (nombre) => {
+                    setEditandoId(null)
+                    await recargar()
+                    setGuardada({ nombre, copia: false })
+                  }}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -866,5 +883,112 @@ function PasaronPorTuVitrina({ vitrinaId }: { vitrinaId: string }) {
         </ul>
       )}
     </section>
+  )
+}
+
+/** Editar algo ya publicado: nombre, precio, detalle, stock, promo e ícono. */
+function EditarPublicacion({
+  p,
+  conStock,
+  onCancelar,
+  onGuardada,
+}: {
+  p: PublicacionFila
+  conStock: boolean
+  onCancelar: () => void
+  onGuardada: (nombre: string) => void
+}) {
+  const [icono, setIcono] = useState<IlusKind | null>((p.ilus as IlusKind | null) ?? null)
+  const [promo, setPromo] = useState(p.es_promo)
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState('')
+
+  async function guardar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const nombre = String(f.get('nombre') ?? '').trim()
+    if (nombre.length < 2) return setError('Escribe el nombre.')
+    const precioTxt = String(f.get('precio') ?? '').replace(/\D/g, '')
+    const precioTipo = String(f.get('precio_tipo')) as PrecioTipo
+    const stockTxt = String(f.get('stock') ?? '').replace(/\D/g, '')
+    setGuardando(true)
+    setError('')
+    try {
+      await actualizarPublicacion(p.id, {
+        nombre,
+        descripcion: String(f.get('descripcion') ?? '').trim() || null,
+        precio: precioTipo === 'a_convenir' || !precioTxt ? null : Number(precioTxt),
+        precio_tipo: precioTipo,
+        stock: conStock && stockTxt ? Number(stockTxt) : null,
+        es_promo: promo,
+        promo_nota: promo ? String(f.get('promo_nota') ?? '').trim() || null : null,
+        ilus: icono,
+      })
+      onGuardada(nombre)
+    } catch {
+      setError('No pudimos guardar los cambios. Prueba de nuevo.')
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={guardar} className={s.editar}>
+      <label className={ui.field}>
+        Nombre
+        <input className={ui.input} name="nombre" defaultValue={p.nombre} maxLength={80} />
+      </label>
+      <div className={s.fila}>
+        <label className={ui.field}>
+          Precio
+          <input className={ui.input} name="precio" inputMode="numeric" defaultValue={p.precio ?? ''} />
+        </label>
+        <label className={ui.field}>
+          Tipo de precio
+          <select className={s.select} name="precio_tipo" defaultValue={p.precio_tipo} style={{ minHeight: 52 }}>
+            <option value="fijo">Precio fijo</option>
+            <option value="desde">Desde</option>
+            <option value="a_convenir">A convenir</option>
+          </select>
+        </label>
+      </div>
+      <label className={ui.field}>
+        <span>
+          Detalle <span className={ui.hint}>(opcional)</span>
+        </span>
+        <input className={ui.input} name="descripcion" defaultValue={p.descripcion ?? ''} maxLength={300} />
+      </label>
+      {conStock && (
+        <label className={ui.field}>
+          <span>
+            Stock <span className={ui.hint}>(vacío si no llevas inventario)</span>
+          </span>
+          <input className={ui.input} name="stock" inputMode="numeric" defaultValue={p.stock ?? ''} />
+        </label>
+      )}
+      <label className={s.check}>
+        <input type="checkbox" checked={promo} onChange={(e) => setPromo(e.target.checked)} /> Es promo
+      </label>
+      {promo && (
+        <label className={ui.field}>
+          Nota de la promo
+          <input className={ui.input} name="promo_nota" defaultValue={p.promo_nota ?? ''} maxLength={60} placeholder="Ej: solo esta semana" />
+        </label>
+      )}
+      {!p.foto && (
+        <div className={ui.field}>
+          Ícono
+          <ElegirIcono valor={icono} onCambio={setIcono} ninguno="El de siempre" />
+        </div>
+      )}
+      {error && <p className={s.error}>{error}</p>}
+      <div className={s.guardadoBotones}>
+        <button type="submit" className={ui.bigBtn} disabled={guardando}>
+          {guardando ? 'Guardando…' : 'Guardar cambios'}
+        </button>
+        <button type="button" className={s.textoBtn} onClick={onCancelar}>
+          Cancelar
+        </button>
+      </div>
+    </form>
   )
 }
