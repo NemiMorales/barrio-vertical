@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { Footer } from '../components/Bits'
@@ -497,6 +497,47 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
   const [cuando, setCuando] = useState<'siempre' | 'horario'>('siempre')
   const [franja, setFranja] = useState<Horario>({ dias: [1, 2, 3, 4, 5, 6], desde: '12:00', hasta: '19:00' })
   const [icono, setIcono] = useState<IlusKind | null>(null)
+  const [guardada, setGuardada] = useState<{ nombre: string; copia: boolean } | null>(null)
+  const nombreRef = useRef<HTMLInputElement>(null)
+  const palabra = vitrina.tipo === 'servicio' ? 'servicio' : 'producto'
+
+  // El aviso de guardado se va solo después de un rato
+  useEffect(() => {
+    if (!guardada) return
+    const t = window.setTimeout(() => setGuardada(null), 12000)
+    return () => window.clearTimeout(t)
+  }, [guardada])
+
+  function agregarOtro() {
+    setGuardada(null)
+    nombreRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    nombreRef.current?.focus({ preventScroll: true })
+  }
+
+  async function duplicar(p: PublicacionFila) {
+    try {
+      await crearPublicacion({
+        vitrina_id: p.vitrina_id,
+        tipo: p.tipo,
+        nombre: `${p.nombre} (copia)`.slice(0, 80),
+        descripcion: p.descripcion,
+        precio: p.precio,
+        precio_tipo: p.precio_tipo,
+        foto: p.foto,
+        stock: p.stock,
+        es_promo: p.es_promo,
+        promo_nota: p.promo_nota,
+        modo: p.modo,
+        horario: p.horario,
+        publicar_desde: p.publicar_desde,
+        ilus: p.ilus,
+      })
+      await recargar()
+      setGuardada({ nombre: `${p.nombre} (copia)`, copia: true })
+    } catch {
+      setError('No pudimos duplicarlo. Prueba de nuevo.')
+    }
+  }
 
   const recargar = () => misPublicaciones(vitrina.id).then(setLista, () => setError('No pudimos cargar tus publicaciones.'))
   useEffect(() => {
@@ -541,6 +582,7 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
       form.reset()
       setArchivo(null)
       setIcono(null)
+      setGuardada({ nombre, copia: false })
       setPromo(false)
       setCuando('siempre')
       await recargar()
@@ -598,6 +640,9 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
                   </option>
                 ))}
               </select>
+              <button type="button" className={s.textoBtn} onClick={() => duplicar(p)} aria-label={`Duplicar ${p.nombre}`}>
+                Duplicar
+              </button>
               <button type="button" className={s.quitar} onClick={() => quitar(p)} aria-label={`Borrar ${p.nombre}`}>
                 Borrar
               </button>
@@ -610,7 +655,7 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
         <strong>Agregar</strong>
         <label className={ui.field}>
           Nombre
-          <input className={ui.input} name="nombre" maxLength={80} placeholder={vitrina.tipo === 'servicio' ? 'Ej: Manicure simple' : 'Ej: Empanada de pino'} />
+          <input ref={nombreRef} className={ui.input} name="nombre" maxLength={80} placeholder={vitrina.tipo === 'servicio' ? 'Ej: Manicure simple' : 'Ej: Empanada de pino'} />
         </label>
         <div className={s.fila}>
           <label className={ui.field}>
@@ -729,9 +774,28 @@ function Publicaciones({ vitrina, carpeta }: { vitrina: VitrinaFila; carpeta: st
           </p>
         )}
         <button type="submit" className={ui.bigBtn} disabled={guardando}>
-          {guardando ? 'Guardando…' : 'Guardar publicación'}
+          {guardando ? 'Guardando…' : `Guardar ${palabra}`}
         </button>
       </form>
+      {guardada && (
+        <div className={s.guardado} role="status">
+          <div className={s.guardadoTexto}>
+            <strong>{guardada.copia ? 'Listo, lo duplicamos' : `Listo, tu ${palabra} quedó guardado`}</strong>
+            <span>«{guardada.nombre}» ya se ve en tu vitrina.{guardada.copia ? ' Cámbiale el nombre o bórralo si no lo necesitas.' : ''}</span>
+          </div>
+          <div className={s.guardadoBotones}>
+            <button type="button" className={ui.bigBtn} onClick={agregarOtro}>
+              Agregar otro {palabra}
+            </button>
+            <Link to={`/${vitrina.slug}`} className={ui.bigBtnOutline}>
+              Ver mi vitrina
+            </Link>
+            <button type="button" className={s.textoBtn} onClick={() => setGuardada(null)}>
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

@@ -103,7 +103,7 @@ function MenuPerfil() {
             Mi espacio
           </Link>
           <Link role="menuitem" to="/cuenta" onClick={() => setAbierto(false)}>
-            Mi cuenta
+            Cuenta, plan y pago
           </Link>
           <Link role="menuitem" to="/soporte" onClick={() => setAbierto(false)}>
             Ayuda y soporte

@@ -601,3 +601,57 @@
   padding: 10px 0;
   border-top: 1px solid #ece6d6;
 }
+
+/* Aviso de «guardado»: sube desde abajo */
+.guardado {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 30;
+  width: min(560px, calc(100% - 24px));
+  transform: translateX(-50%);
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fffdf8;
+  border: 2px solid #b9cba6;
+  box-shadow: 0 14px 40px rgba(40, 40, 30, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: subir 0.28s ease-out;
+}
+
+.guardadoTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #3e5a2e;
+}
+
+.guardadoTexto strong {
+  font-size: 18px;
+}
+
+.guardadoBotones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+@keyframes subir {
+  from {
+    transform: translate(-50%, 24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guardado {
+    animation: none;
+  }
+}
